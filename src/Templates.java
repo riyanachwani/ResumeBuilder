@@ -7,7 +7,8 @@ public final class Templates {
             new ClassicTemplate(),
             new SidebarTemplate(),
             new MinimalTemplate(),
-            new ExecutiveTemplate());
+            new ExecutiveTemplate(),
+            new TimelineTemplate());
 
     private Templates() {
     }
