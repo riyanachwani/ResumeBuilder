@@ -1,33 +1,72 @@
-<h1 align="center">
-  <a href="# Resume Builder"></a>
-  Resume Builder 📑
-</h1>
+# Resume Builder
 
-## `Project Title`
-Resume Builder
+A Java Swing desktop application for building a one-page resume from a form and printing it or saving it as a PDF.
 
-## `Description`
-A Java-based application that allows users to create resumes effortlessly. It provides a user-friendly interface to input personal information, work experience, education, skills, and other relevant details. With this tool, users can easily customize and format their resumes to stand out in the job market.
+## Overview
 
-## `Features`
-- **User-friendly Interface**: It provides an intuitive and easy-to-use interface, making resume building a seamless experience for users of all backgrounds.
+Resume Builder opens a form where you fill in your details section by section. Clicking **Create** lays the content out in a formatted resume preview, which you can then send to a printer or a "Save as PDF" print service.
 
-- **Input Validation**: The application validates user inputs, ensuring that essential information is not missing and follows the required format.
+## Features
 
-- **Export Options**: Export your resume as a PDF document or print it and share with potential employers.
+- **Resume form** with sections for:
+  - Name and profile description
+  - Contact details: phone number, email and Git URL
+  - Education: school and degree details with years
+  - Skills, certificates and experience (four entries each)
+- **Sample content**: fields come pre-filled with example values, and placeholder fields clear when clicked.
+- **Theme colour**: **Choose Color** opens a colour picker to set the accent colour of the resume.
+- **Formatted preview**: **Create** builds the resume layout (Profile, Contact, Education, Skills, Certificates and Experience sections).
+- **Print / Save as PDF**: renders the resume panel to an image and opens the system print dialog, so it can be printed or saved as a PDF.
 
-## `Prerequisites`
-To run the Resume Builder, you need to have the following software installed on your machine:
-- [Java Development Kit (JDK)](https://www.oracle.com/in/java/technologies/downloads/#jdk20-linux)
-- [NetBeans IDE (or any other Java IDE of your choice)](https://netbeans.apache.org/download/index.html)
+## Tech stack
 
-## `Tech Stack Used`
-- Java
+- Java (project configured for Java 20)
+- Swing (forms designed with the NetBeans GUI Builder), `java.awt.print` for printing
+- NetBeans / Apache Ant project (`build.xml`, `nbproject/`)
 
-## `Installation`
-- Clone the repository:
-```bash
-   git clone https://github.com/riyanachwani/ResumeBuilder.git
+## Project structure
+
 ```
-- Open the project folder in preferred IDE.
-- Run the project in your IDE.
+src/
+├── Frame1.java          # Main window: resume input form (main class)
+├── Frame1.form          # NetBeans GUI Builder layout
+├── PrintFrame.java      # Resume preview and print / save as PDF
+├── PrintFrame.form
+└── illustrations/       # Phone and mail icons
+build.xml                # Ant build script
+nbproject/               # NetBeans project configuration
+```
+
+## Getting started
+
+### Prerequisites
+
+- [JDK 20](https://www.oracle.com/java/technologies/downloads/) or newer
+- [Apache NetBeans](https://netbeans.apache.org/download/index.html) (recommended) or Apache Ant
+
+### Run in NetBeans
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/riyanachwani/ResumeBuilder.git
+   ```
+2. In NetBeans, choose **File > Open Project** and select the `ResumeBuilder` folder.
+3. Run the project (main class `Frame1`).
+
+### Run from the command line
+
+```bash
+cd ResumeBuilder
+ant run
+```
+
+## Usage
+
+1. Fill in or edit each section of the form.
+2. Optionally click **Choose Color** to pick an accent colour.
+3. Click **Create** to open the resume preview.
+4. Click **Print/ Save as pdf** and choose a printer, or a PDF printer such as "Microsoft Print to PDF", to save the file.
+
+## Author
+
+**Riya Nachwani** - [github.com/riyanachwani](https://github.com/riyanachwani)
