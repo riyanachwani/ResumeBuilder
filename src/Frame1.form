@@ -91,9 +91,6 @@
               </Border>
             </Property>
           </Properties>
-          <Events>
-            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="jTextField1MouseClicked"/>
-          </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
               <AbsoluteConstraints x="150" y="10" width="530" height="70"/>
@@ -187,9 +184,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Java"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="skill1MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="skill2">
               <Properties>
@@ -201,9 +195,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="MySQL"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="skill2MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="skill3">
               <Properties>
@@ -215,9 +206,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="HTML"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="skill3MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="skill4">
               <Properties>
@@ -229,9 +217,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="CSS"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="skill4MouseClicked"/>
-              </Events>
             </Component>
           </SubComponents>
         </Container>
@@ -298,10 +283,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="2018-19"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="syearMouseClicked"/>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="syearActionPerformed"/>
-              </Events>
             </Component>
             <Container class="javax.swing.JScrollPane" name="jScrollPane1">
               <AuxValues>
@@ -334,9 +315,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="2019-22"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="dyearMouseClicked"/>
-              </Events>
             </Component>
             <Container class="javax.swing.JScrollPane" name="jScrollPane4">
               <AuxValues>
@@ -418,9 +396,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="JAVA PROGRAMMING certificate from GreatLearning"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="cer1MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="cer2">
               <Properties>
@@ -432,9 +407,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="PRINCIPLES OF SECURE CODING certificate from Coursera"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="cer2MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="cer3">
               <Properties>
@@ -446,9 +418,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="MySQL BASICS certificate from GreatLearning"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="cer3MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="cer4">
               <Properties>
@@ -460,9 +429,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="INTRODUCTION TO HTML certificate from Coursera"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="cer4MouseClicked"/>
-              </Events>
             </Component>
           </SubComponents>
         </Container>
@@ -524,9 +490,6 @@
                     <Property name="text" type="java.lang.String" value="Enter Description"/>
                     <Property name="wrapStyleWord" type="boolean" value="true"/>
                   </Properties>
-                  <Events>
-                    <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="profiletareaMouseClicked"/>
-                  </Events>
                 </Component>
               </SubComponents>
             </Container>
@@ -615,9 +578,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Enter Number"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="contactMouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel3">
               <Properties>
@@ -645,9 +605,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Enter E-Mail"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="mailMouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="git">
               <Properties>
@@ -659,9 +616,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Enter url"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="gitMouseClicked"/>
-              </Events>
             </Component>
           </SubComponents>
         </Container>
@@ -794,9 +748,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Java Intern - CodeClause (1 month)"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="pro1MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="pro2">
               <Properties>
@@ -808,9 +759,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Java Intern - LetsGrowMore (1 month)"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="pro2MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="pro3">
               <Properties>
@@ -822,9 +770,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Full Stack Web Intern - Bharat Intern (1 month)"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="pro3MouseClicked"/>
-              </Events>
             </Component>
             <Component class="javax.swing.JTextField" name="pro4">
               <Properties>
@@ -836,9 +781,6 @@
                 </Property>
                 <Property name="text" type="java.lang.String" value="Java Intern - TechnoHacks (1 month)"/>
               </Properties>
-              <Events>
-                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="pro4MouseClicked"/>
-              </Events>
             </Component>
           </SubComponents>
         </Container>

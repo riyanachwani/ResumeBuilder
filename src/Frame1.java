@@ -21,7 +21,25 @@ public class Frame1 extends javax.swing.JFrame {
      */
     public Frame1() {
         initComponents();
+        setUpFields();
+    }
 
+    /**
+     * Gives the personal fields a hint that disappears while typing, and shows
+     * the pre-filled sample entries in normal text colour so they read as
+     * real values that can be edited.
+     */
+    private void setUpFields() {
+        Color text = Color.BLACK;
+        PlaceholderSupport.install(jTextField1, "Your full name", text);
+        PlaceholderSupport.install(profiletarea, "A short summary about yourself", text);
+        PlaceholderSupport.install(contact, "Phone number", text);
+        PlaceholderSupport.install(mail, "Email address", text);
+        PlaceholderSupport.install(git, "GitHub or portfolio URL", text);
+        for (javax.swing.JTextField field : new javax.swing.JTextField[]{
+            skill1, skill2, skill3, skill4, cer1, cer2, cer3, cer4, pro1, pro2, pro3, pro4}) {
+            field.setForeground(text);
+        }
     }
 
     /**
@@ -100,11 +118,6 @@ public class Frame1 extends javax.swing.JFrame {
         jTextField1.setHorizontalAlignment(javax.swing.JTextField.CENTER);
         jTextField1.setText("NAME");
         jTextField1.setBorder(javax.swing.BorderFactory.createEtchedBorder(new java.awt.Color(255, 153, 153), new java.awt.Color(255, 153, 153)));
-        jTextField1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jTextField1MouseClicked(evt);
-            }
-        });
         jPanel2.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 10, 530, 70));
 
         filler1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED, null, new java.awt.Color(255, 153, 153), new java.awt.Color(255, 153, 153), null));
@@ -115,38 +128,18 @@ public class Frame1 extends javax.swing.JFrame {
         skill1.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         skill1.setForeground(new java.awt.Color(204, 204, 204));
         skill1.setText("Java");
-        skill1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                skill1MouseClicked(evt);
-            }
-        });
 
         skill2.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         skill2.setForeground(new java.awt.Color(204, 204, 204));
         skill2.setText("MySQL");
-        skill2.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                skill2MouseClicked(evt);
-            }
-        });
 
         skill3.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         skill3.setForeground(new java.awt.Color(204, 204, 204));
         skill3.setText("HTML");
-        skill3.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                skill3MouseClicked(evt);
-            }
-        });
 
         skill4.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         skill4.setForeground(new java.awt.Color(204, 204, 204));
         skill4.setText("CSS");
-        skill4.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                skill4MouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -182,16 +175,6 @@ public class Frame1 extends javax.swing.JFrame {
         syear.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         syear.setForeground(new java.awt.Color(255, 102, 102));
         syear.setText("2018-19");
-        syear.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                syearMouseClicked(evt);
-            }
-        });
-        syear.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                syearActionPerformed(evt);
-            }
-        });
 
         education1.setColumns(20);
         education1.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
@@ -204,11 +187,6 @@ public class Frame1 extends javax.swing.JFrame {
         dyear.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         dyear.setForeground(new java.awt.Color(255, 102, 102));
         dyear.setText("2019-22");
-        dyear.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                dyearMouseClicked(evt);
-            }
-        });
 
         education2.setColumns(20);
         education2.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
@@ -255,38 +233,18 @@ public class Frame1 extends javax.swing.JFrame {
         cer1.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         cer1.setForeground(new java.awt.Color(204, 204, 204));
         cer1.setText("JAVA PROGRAMMING certificate from GreatLearning");
-        cer1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                cer1MouseClicked(evt);
-            }
-        });
 
         cer2.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         cer2.setForeground(new java.awt.Color(204, 204, 204));
         cer2.setText("PRINCIPLES OF SECURE CODING certificate from Coursera");
-        cer2.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                cer2MouseClicked(evt);
-            }
-        });
 
         cer3.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         cer3.setForeground(new java.awt.Color(204, 204, 204));
         cer3.setText("MySQL BASICS certificate from GreatLearning");
-        cer3.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                cer3MouseClicked(evt);
-            }
-        });
 
         cer4.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         cer4.setForeground(new java.awt.Color(204, 204, 204));
         cer4.setText("INTRODUCTION TO HTML certificate from Coursera");
-        cer4.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                cer4MouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -326,11 +284,6 @@ public class Frame1 extends javax.swing.JFrame {
         profiletarea.setTabSize(5);
         profiletarea.setText("Enter Description");
         profiletarea.setWrapStyleWord(true);
-        profiletarea.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                profiletareaMouseClicked(evt);
-            }
-        });
         jScrollPane2.setViewportView(profiletarea);
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
@@ -358,11 +311,6 @@ public class Frame1 extends javax.swing.JFrame {
         contact.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
         contact.setForeground(new java.awt.Color(204, 204, 204));
         contact.setText("Enter Number");
-        contact.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                contactMouseClicked(evt);
-            }
-        });
 
         jLabel3.setFont(new java.awt.Font("Segoe UI Semibold", 1, 24)); // NOI18N
         jLabel3.setText(" Git");
@@ -373,20 +321,10 @@ public class Frame1 extends javax.swing.JFrame {
         mail.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
         mail.setForeground(new java.awt.Color(204, 204, 204));
         mail.setText("Enter E-Mail");
-        mail.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                mailMouseClicked(evt);
-            }
-        });
 
         git.setFont(new java.awt.Font("Times New Roman", 0, 14)); // NOI18N
         git.setForeground(new java.awt.Color(204, 204, 204));
         git.setText("Enter url");
-        git.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                gitMouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -476,38 +414,18 @@ public class Frame1 extends javax.swing.JFrame {
         pro1.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         pro1.setForeground(new java.awt.Color(204, 204, 204));
         pro1.setText("Java Intern - CodeClause (1 month)");
-        pro1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                pro1MouseClicked(evt);
-            }
-        });
 
         pro2.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         pro2.setForeground(new java.awt.Color(204, 204, 204));
         pro2.setText("Java Intern - LetsGrowMore (1 month)");
-        pro2.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                pro2MouseClicked(evt);
-            }
-        });
 
         pro3.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         pro3.setForeground(new java.awt.Color(204, 204, 204));
         pro3.setText("Full Stack Web Intern - Bharat Intern (1 month)");
-        pro3.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                pro3MouseClicked(evt);
-            }
-        });
 
         pro4.setFont(new java.awt.Font("Times New Roman", 0, 18)); // NOI18N
         pro4.setForeground(new java.awt.Color(204, 204, 204));
         pro4.setText("Java Intern - TechnoHacks (1 month)");
-        pro4.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                pro4MouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
         jPanel9.setLayout(jPanel9Layout);
@@ -569,12 +487,12 @@ public class Frame1 extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         String text;
-        String n = jTextField1.getText();
+        String n = PlaceholderSupport.valueOf(jTextField1);
         String year1 = syear.getText();
         String year2 = dyear.getText();
-        String contact1 = contact.getText();
-        String mail1 = mail.getText();
-        String git1 = git.getText();
+        String contact1 = PlaceholderSupport.valueOf(contact);
+        String mail1 = PlaceholderSupport.valueOf(mail);
+        String git1 = PlaceholderSupport.valueOf(git);
         String ed1 = education1.getText();
         String ed2 = education2.getText();
         String c1 = cer1.getText();
@@ -590,7 +508,7 @@ public class Frame1 extends javax.swing.JFrame {
         String p3 = pro3.getText();
         String p4 = pro4.getText();
 
-        text = ResumeFormatter.paragraph(profiletarea.getText());
+        text = ResumeFormatter.paragraph(PlaceholderSupport.valueOf(profiletarea));
         ed1 = ResumeFormatter.paragraph(ed1);
         ed2 = ResumeFormatter.paragraph(ed2);
         String t1 = ResumeFormatter.bulletList(c1, c2, c3, c4);
@@ -615,105 +533,6 @@ public class Frame1 extends javax.swing.JFrame {
         dispose();
 // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
-
-    private void profiletareaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_profiletareaMouseClicked
-        profiletarea.setText("");
-        profiletarea.setForeground(Color.black);
-        Font customFont = new Font("Times New Roman", Font.PLAIN, 18);
-        profiletarea.setFont(customFont);
-// TODO add your handling code here:
-    }//GEN-LAST:event_profiletareaMouseClicked
-
-    private void syearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_syearMouseClicked
-        // TODO add your handling code here:
-    }//GEN-LAST:event_syearMouseClicked
-
-    private void dyearMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_dyearMouseClicked
-        // TODO add your handling code here:
-    }//GEN-LAST:event_dyearMouseClicked
-
-    private void skill1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_skill1MouseClicked
-        skill1.setForeground(Color.black);
-    }//GEN-LAST:event_skill1MouseClicked
-
-    private void skill2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_skill2MouseClicked
-        skill2.setForeground(Color.black);
-    }//GEN-LAST:event_skill2MouseClicked
-
-    private void skill3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_skill3MouseClicked
-        skill3.setForeground(Color.black);
-    }//GEN-LAST:event_skill3MouseClicked
-
-    private void skill4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_skill4MouseClicked
-        skill4.setForeground(Color.black);
-    }//GEN-LAST:event_skill4MouseClicked
-
-    private void contactMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_contactMouseClicked
-        contact.setText("");
-        contact.setForeground(Color.black);
-
-    }//GEN-LAST:event_contactMouseClicked
-
-    private void mailMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mailMouseClicked
-        mail.setText("");
-        mail.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_mailMouseClicked
-
-    private void gitMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_gitMouseClicked
-        git.setText("");
-        git.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_gitMouseClicked
-
-    private void syearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_syearActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_syearActionPerformed
-
-    private void pro1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pro1MouseClicked
-        pro1.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_pro1MouseClicked
-
-    private void pro2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pro2MouseClicked
-        pro2.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_pro2MouseClicked
-
-    private void pro3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pro3MouseClicked
-        pro3.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_pro3MouseClicked
-
-    private void pro4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pro4MouseClicked
-        pro4.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_pro4MouseClicked
-
-    private void cer3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cer3MouseClicked
-        cer3.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cer3MouseClicked
-
-    private void cer2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cer2MouseClicked
-        cer2.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cer2MouseClicked
-
-    private void cer1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cer1MouseClicked
-        cer1.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cer1MouseClicked
-
-    private void jTextField1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTextField1MouseClicked
-        jTextField1.setText("");
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1MouseClicked
-
-    private void cer4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_cer4MouseClicked
-        cer4.setForeground(Color.black);
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cer4MouseClicked
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         PrintFrame obj = new PrintFrame();
