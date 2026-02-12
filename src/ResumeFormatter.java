@@ -40,12 +40,23 @@ public final class ResumeFormatter {
         return "<html>" + body + "</html>";
     }
 
-    /** Builds a bulleted list from the given entries. */
+    /**
+     * Builds a bulleted list from the given entries. Blank entries are left
+     * out, so a section with only two skills does not show two empty bullets.
+     * Returns an empty string when every entry is blank.
+     */
     public static String bulletList(String... entries) {
-        StringBuilder out = new StringBuilder("<html><ul>");
-        for (String entry : entries) {
-            out.append("<li>").append(escape(entry)).append("</li>");
+        StringBuilder items = new StringBuilder();
+        if (entries != null) {
+            for (String entry : entries) {
+                if (entry != null && !entry.isBlank()) {
+                    items.append("<li>").append(escape(entry.strip())).append("</li>");
+                }
+            }
         }
-        return out.append("</ul></html>").toString();
+        if (items.length() == 0) {
+            return "";
+        }
+        return "<html><ul>" + items + "</ul></html>";
     }
 }
