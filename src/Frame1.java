@@ -568,8 +568,7 @@ public class Frame1 extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        String text = profiletarea.getText();
-        text = "<html>" + text.replaceAll("\n", "<br>") + "</html>";
+        String text;
         String n = jTextField1.getText();
         String year1 = syear.getText();
         String year2 = dyear.getText();
@@ -591,11 +590,12 @@ public class Frame1 extends javax.swing.JFrame {
         String p3 = pro3.getText();
         String p4 = pro4.getText();
 
-        ed1 = "<html>" + ed1.replaceAll("\n", "<br>") + "</html>";
-        ed2 = "<html>" + ed2.replaceAll("\n", "<br>") + "</html>";
-        String t1 = "<html><ul><li>" + c1 + "</li><li>" + c2 + "</li><li>" + c3 + "</li><li>" + c4 + "</li></ul></html>";
-        String t2 = "<html><ul><li>" + s1 + "</li><li>" + s2 + "</li><li>" + s3 + "</li><li>" + s4 + "</li></ul></html>";
-        String t3 = "<html><ul><li>" + p1 + "</li><li>" + p2 + "</li><li>" + p3 + "</li><li>" + p4 + "</li></ul></html>";
+        text = ResumeFormatter.paragraph(profiletarea.getText());
+        ed1 = ResumeFormatter.paragraph(ed1);
+        ed2 = ResumeFormatter.paragraph(ed2);
+        String t1 = ResumeFormatter.bulletList(c1, c2, c3, c4);
+        String t2 = ResumeFormatter.bulletList(s1, s2, s3, s4);
+        String t3 = ResumeFormatter.bulletList(p1, p2, p3, p4);
 
         PrintFrame obj = new PrintFrame();
         obj.profile.setText(text);
