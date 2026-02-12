@@ -504,6 +504,13 @@ public class Frame1 extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         ResumeData data = collectResumeData();
+        java.util.List<String> problems = ResumeValidator.validate(data);
+        if (!problems.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please fix these before creating the resume:\n\n- " + String.join("\n- ", problems),
+                    "Check your details", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         PrintFrame preview = new PrintFrame();
         preview.showResume(data, jPanel1.getBackground());
         preview.setVisible(true);
