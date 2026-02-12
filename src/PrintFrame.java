@@ -34,7 +34,23 @@ public class PrintFrame extends javax.swing.JFrame {
      */
     public PrintFrame() {
         initComponents();
+    }
 
+    /** Fills the preview with the given resume and accent colour. */
+    public void showResume(ResumeData data, java.awt.Color accent) {
+        name.setText(ResumeFormatter.plain(data.name()));
+        profile.setText(ResumeFormatter.paragraph(data.profile()));
+        numb.setText(ResumeFormatter.plain(data.phone()));
+        email.setText(ResumeFormatter.plain(data.email()));
+        giturl.setText(ResumeFormatter.plain(data.url()));
+        schoolyear.setText(ResumeFormatter.plain(data.schoolYears()));
+        schoolinfo.setText(ResumeFormatter.paragraph(data.schoolInfo()));
+        degreeyear.setText(ResumeFormatter.plain(data.degreeYears()));
+        degreeinfo.setText(ResumeFormatter.paragraph(data.degreeInfo()));
+        skill.setText(ResumeFormatter.bulletList(data.skills().toArray(String[]::new)));
+        certificates.setText(ResumeFormatter.bulletList(data.certificates().toArray(String[]::new)));
+        experience.setText(ResumeFormatter.bulletList(data.experience().toArray(String[]::new)));
+        ColorPanel.setBackground(accent);
     }
 
     /**

@@ -32,6 +32,19 @@ public final class ResumeFormatter {
         return out.toString();
     }
 
+    /**
+     * Returns a single-line value for a label. Labels only treat text as HTML
+     * when it starts with {@code <html>}, so plain text is returned as it is
+     * and only that case is escaped.
+     */
+    public static String plain(String text) {
+        String value = text == null ? "" : text.strip();
+        if (value.regionMatches(true, 0, "<html", 0, 5)) {
+            return "<html>" + escape(value) + "</html>";
+        }
+        return value;
+    }
+
     /** Escapes a multi-line block of text and keeps its line breaks. */
     public static String paragraph(String text) {
         String body = escape(text == null ? "" : text.strip())

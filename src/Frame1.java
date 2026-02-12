@@ -24,6 +24,23 @@ public class Frame1 extends javax.swing.JFrame {
         setUpFields();
     }
 
+    /** Reads the current values of every field on the form. */
+    ResumeData collectResumeData() {
+        return new ResumeData(
+                PlaceholderSupport.valueOf(jTextField1),
+                PlaceholderSupport.valueOf(profiletarea),
+                PlaceholderSupport.valueOf(contact),
+                PlaceholderSupport.valueOf(mail),
+                PlaceholderSupport.valueOf(git),
+                syear.getText(),
+                education1.getText(),
+                dyear.getText(),
+                education2.getText(),
+                java.util.List.of(skill1.getText(), skill2.getText(), skill3.getText(), skill4.getText()),
+                java.util.List.of(cer1.getText(), cer2.getText(), cer3.getText(), cer4.getText()),
+                java.util.List.of(pro1.getText(), pro2.getText(), pro3.getText(), pro4.getText()));
+    }
+
     /**
      * Gives the personal fields a hint that disappears while typing, and shows
      * the pre-filled sample entries in normal text colour so they read as
@@ -486,52 +503,11 @@ public class Frame1 extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        String text;
-        String n = PlaceholderSupport.valueOf(jTextField1);
-        String year1 = syear.getText();
-        String year2 = dyear.getText();
-        String contact1 = PlaceholderSupport.valueOf(contact);
-        String mail1 = PlaceholderSupport.valueOf(mail);
-        String git1 = PlaceholderSupport.valueOf(git);
-        String ed1 = education1.getText();
-        String ed2 = education2.getText();
-        String c1 = cer1.getText();
-        String c2 = cer2.getText();
-        String c3 = cer3.getText();
-        String c4 = cer4.getText();
-        String s1 = skill1.getText();
-        String s2 = skill2.getText();
-        String s3 = skill3.getText();
-        String s4 = skill4.getText();
-        String p1 = pro1.getText();
-        String p2 = pro2.getText();
-        String p3 = pro3.getText();
-        String p4 = pro4.getText();
-
-        text = ResumeFormatter.paragraph(PlaceholderSupport.valueOf(profiletarea));
-        ed1 = ResumeFormatter.paragraph(ed1);
-        ed2 = ResumeFormatter.paragraph(ed2);
-        String t1 = ResumeFormatter.bulletList(c1, c2, c3, c4);
-        String t2 = ResumeFormatter.bulletList(s1, s2, s3, s4);
-        String t3 = ResumeFormatter.bulletList(p1, p2, p3, p4);
-
-        PrintFrame obj = new PrintFrame();
-        obj.profile.setText(text);
-        obj.name.setText(n);
-        obj.schoolinfo.setText(ed1);
-        obj.degreeinfo.setText(ed2);
-        obj.numb.setText(contact1);
-        obj.giturl.setText(git1);
-        obj.email.setText(mail1);
-        obj.schoolyear.setText(year1);
-        obj.degreeyear.setText(year2);
-        obj.certificates.setText(t1);
-        obj.skill.setText(t2);
-        obj.experience.setText(t3);
-        obj.ColorPanel.setBackground(jPanel1.getBackground());
-        obj.setVisible(true);
+        ResumeData data = collectResumeData();
+        PrintFrame preview = new PrintFrame();
+        preview.showResume(data, jPanel1.getBackground());
+        preview.setVisible(true);
         dispose();
-// TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
