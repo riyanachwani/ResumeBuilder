@@ -26,7 +26,7 @@ class PersonalEditor extends SectionEditor {
                 .full("Headline", headline)
                 .pair("Email", email, "Phone", phone)
                 .pair("Location", location, "Website or portfolio", website);
-        add(Scrolls.plain(form.end()));
+        setBody(form.end());
     }
 
     private void bind(JTextField field, Consumer<String> setter) {

@@ -32,7 +32,7 @@ class SummaryEditor extends SectionEditor {
         area.setOpaque(false);
         area.add(summary, BorderLayout.CENTER);
         area.add(foot, BorderLayout.SOUTH);
-        add(Scrolls.plain(new Form().full("Professional summary", area).end()));
+        setBody(new Form().full("Professional summary", area).end());
         updateCounter();
     }
 

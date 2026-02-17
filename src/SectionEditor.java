@@ -1,4 +1,6 @@
 import java.awt.BorderLayout;
+import java.awt.Component;
+import javax.swing.JScrollPane;
 import javax.swing.JPanel;
 
 /**
@@ -13,6 +15,7 @@ abstract class SectionEditor extends JPanel {
     final String hint;
     Runnable onChange = () -> { };
     Draft draft = new Draft();
+    private JScrollPane scroll;
 
     SectionEditor(ResumeValidator.Section section, String title, String hint) {
         super(new BorderLayout());
@@ -26,6 +29,19 @@ abstract class SectionEditor extends JPanel {
     final void load(Draft draft) {
         this.draft = draft;
         fill();
+        scrollToTop();
+    }
+
+    /** Puts the editor's form in a scroll pane that fills the step. */
+    void setBody(Component form) {
+        scroll = Scrolls.plain(form);
+        add(scroll, BorderLayout.CENTER);
+    }
+
+    void scrollToTop() {
+        if (scroll != null) {
+            Scrolls.toTop(scroll);
+        }
     }
 
     abstract void fill();

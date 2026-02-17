@@ -84,6 +84,7 @@ public class ResumeStudio extends JFrame {
         current = index;
         SectionEditor editor = editors.get(index);
         cards.show(deck, editor.section.name());
+        editor.scrollToTop();
         step.setText("STEP " + (index + 1) + " OF " + editors.size());
         title.setText(editor.title);
         hint.setText(editor.hint);
