@@ -513,8 +513,10 @@ public class Frame1 extends javax.swing.JFrame {
         }
         PrintFrame preview = new PrintFrame();
         preview.showResume(data, jPanel1.getBackground());
+        preview.setLocationRelativeTo(this);
+        preview.onClose(() -> setVisible(true));
+        setVisible(false);
         preview.setVisible(true);
-        dispose();
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed

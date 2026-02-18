@@ -34,6 +34,18 @@ public class PrintFrame extends javax.swing.JFrame {
      */
     public PrintFrame() {
         initComponents();
+        // Closing the preview returns to the editor instead of quitting.
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+    }
+
+    /** Runs the given action once the preview window has been closed. */
+    public void onClose(Runnable action) {
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                action.run();
+            }
+        });
     }
 
     /** Fills the preview with the given resume and accent colour. */
