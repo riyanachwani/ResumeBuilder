@@ -1,22 +1,11 @@
 
 import java.awt.Color.*;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.awt.print.PageFormat;
-import java.awt.print.Printable;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
-import javax.print.PrintService;
 import javax.print.attribute.HashPrintRequestAttributeSet;
 import javax.print.attribute.PrintRequestAttributeSet;
 import javax.print.attribute.standard.MediaSizeName;
 import javax.print.attribute.standard.OrientationRequested;
-import javax.print.attribute.standard.PrintQuality;
-import javax.print.attribute.standard.PrinterResolution;
 import javax.print.attribute.standard.Sides;
 
 /*
@@ -457,38 +446,15 @@ public class PrintFrame extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         PrinterJob job = PrinterJob.getPrinterJob();
-
-        if (job.printDialog()) {
+        PrintRequestAttributeSet attr = new HashPrintRequestAttributeSet();
+        attr.add(MediaSizeName.ISO_A4);
+        attr.add(OrientationRequested.PORTRAIT);
+        attr.add(Sides.ONE_SIDED);
+        job.setPrintable(new ResumePrintable(jPanel1));
+        if (job.printDialog(attr)) {
             try {
-                int dpi = 1200;
-
-                double scaleFactor = dpi / 72.0; // 72 DPI is the default resolution
-
-                int width = (int) (jPanel1.getWidth() * scaleFactor);
-                int height = (int) (jPanel1.getHeight() * scaleFactor);
-
-                BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-
-                Graphics2D graphics2D = image.createGraphics();
-
-                graphics2D.scale(scaleFactor, scaleFactor);
-
-                jPanel1.print(graphics2D);
-                File outputFile = new File("panel_content.pdf");
-
-                ImageIO.write(image, "pdf", outputFile);
-                PrintRequestAttributeSet attr = new HashPrintRequestAttributeSet();
-
-                attr.add(MediaSizeName.ISO_A4);
-                attr.add(OrientationRequested.PORTRAIT);
-                attr.add(PrintQuality.HIGH);
-                attr.add(new PrinterResolution(dpi, dpi, PrinterResolution.DPI));
-                attr.add(Sides.ONE_SIDED);
-
-                job.setPrintable(new ImagePrintable(image, job.getPrintService()));
-
                 job.print(attr);
-            } catch (PrinterException | IOException ex) {
+            } catch (PrinterException ex) {
                 ex.printStackTrace();
             }
         }
@@ -500,32 +466,6 @@ public class PrintFrame extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-    private static class ImagePrintable implements Printable {
-
-        private final BufferedImage image;
-        private final PrintService printService;
-
-        public ImagePrintable(BufferedImage image, PrintService printService) {
-            this.image = image;
-            this.printService = printService;
-        }
-
-        @Override
-        public int print(Graphics g, PageFormat pageFormat, int pageIndex) {
-            if (pageIndex > 0) {
-                return Printable.NO_SUCH_PAGE;
-            }
-
-            Graphics2D g2d = (Graphics2D) g;
-
-            g2d.translate(pageFormat.getImageableX(), pageFormat.getImageableY());
-
-            g2d.drawImage(image, 0, 0, (int) pageFormat.getImageableWidth(), (int) pageFormat.getImageableHeight(), null);
-
-            return Printable.PAGE_EXISTS;
-        }
-    }
-
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
