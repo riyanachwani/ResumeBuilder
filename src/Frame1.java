@@ -520,15 +520,10 @@ public class Frame1 extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        PrintFrame obj = new PrintFrame();
-        Color initialColor = jPanel1.getBackground();
-
-        Color selectedColor = jColorChooser.showDialog(this, "Choose Color", initialColor);
-
+        Color selectedColor = javax.swing.JColorChooser.showDialog(this, "Choose an accent colour", jPanel1.getBackground());
         if (selectedColor != null) {
             jPanel1.setBackground(selectedColor);
             jButton1.setBackground(selectedColor);
-            jButton2.setBackground(selectedColor);
             jButton2.setBackground(selectedColor);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
