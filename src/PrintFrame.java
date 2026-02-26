@@ -446,16 +446,25 @@ public class PrintFrame extends javax.swing.JFrame {
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         PrinterJob job = PrinterJob.getPrinterJob();
+        job.setJobName(name.getText().isBlank() ? "Resume" : "Resume - " + name.getText());
         PrintRequestAttributeSet attr = new HashPrintRequestAttributeSet();
         attr.add(MediaSizeName.ISO_A4);
         attr.add(OrientationRequested.PORTRAIT);
         attr.add(Sides.ONE_SIDED);
         job.setPrintable(new ResumePrintable(jPanel1));
+        if (java.awt.GraphicsEnvironment.isHeadless() || PrinterJob.lookupPrintServices().length == 0) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "No printer was found. Install a printer or a \"Save as PDF\" printer and try again.",
+                    "No printer", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         if (job.printDialog(attr)) {
             try {
                 job.print(attr);
             } catch (PrinterException ex) {
-                ex.printStackTrace();
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "The resume couldn't be printed.\n" + ex.getMessage(),
+                        "Printing failed", javax.swing.JOptionPane.ERROR_MESSAGE);
             }
         }
     }//GEN-LAST:event_jButton1ActionPerformed
