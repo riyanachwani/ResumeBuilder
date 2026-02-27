@@ -21,7 +21,64 @@ public class Frame1 extends javax.swing.JFrame {
      */
     public Frame1() {
         initComponents();
+        applyTheme();
         setUpFields();
+        setTitle("Resume Builder");
+        setLocationRelativeTo(null);
+        // Start with focus on the Create button so the name hint stays visible.
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                jButton1.requestFocusInWindow();
+            }
+        });
+    }
+
+    /** Applies the Oxblood and Brass look to the editor. */
+    private void applyTheme() {
+        getContentPane().setBackground(Theme.PARCHMENT);
+        Theme.header(jPanel7, jLabel1);
+        Theme.plain(jPanel2, Theme.PARCHMENT);
+        Theme.plain(jPanel1, Theme.DEFAULT_ACCENT);
+        Theme.primaryButton(jButton1);
+        Theme.secondaryButton(jButton2);
+        jButton1.setToolTipText("Check the details and open the resume preview");
+        jButton2.setToolTipText("Pick the accent colour used on the resume");
+
+        jTextField1.setFont(Theme.serif(java.awt.Font.BOLD, 32));
+        jTextField1.setBackground(Theme.CARD);
+        jTextField1.setCaretColor(Theme.OXBLOOD);
+        jTextField1.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.BRASS),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        filler1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 2, 0, 0, Theme.LINE));
+
+        Theme.section(jPanel6, "PROFILE");
+        Theme.section(jPanel8, "CONTACT");
+        Theme.section(jPanel4, "EDUCATION");
+        Theme.section(jPanel5, "CERTIFICATES");
+        Theme.section(jPanel3, "SKILLS");
+        Theme.section(jPanel9, "EXPERIENCE / PROJECTS");
+
+        for (javax.swing.JTextField field : new javax.swing.JTextField[]{
+            skill1, skill2, skill3, skill4, cer1, cer2, cer3, cer4, pro1, pro2, pro3, pro4}) {
+            Theme.field(field, 14);
+        }
+        for (javax.swing.JTextField field : new javax.swing.JTextField[]{contact, mail, git}) {
+            Theme.field(field, 13);
+        }
+        Theme.field(syear, 14);
+        Theme.field(dyear, 14);
+        syear.setForeground(Theme.BRASS.darker());
+        dyear.setForeground(Theme.BRASS.darker());
+        Theme.field(profiletarea, 15);
+        Theme.field(education1, 13);
+        Theme.field(education2, 13);
+        Theme.scroll(jScrollPane1);
+        Theme.scroll(jScrollPane2);
+        Theme.scroll(jScrollPane4);
+        jLabel3.setFont(Theme.sans(java.awt.Font.BOLD, 18));
+        jLabel3.setForeground(Theme.OXBLOOD);
     }
 
     /** Reads the current values of every field on the form. */
@@ -42,21 +99,15 @@ public class Frame1 extends javax.swing.JFrame {
     }
 
     /**
-     * Gives the personal fields a hint that disappears while typing, and shows
-     * the pre-filled sample entries in normal text colour so they read as
-     * real values that can be edited.
+     * Gives the personal fields a hint that disappears while typing.
      */
     private void setUpFields() {
-        Color text = Color.BLACK;
+        Color text = Theme.INK;
         PlaceholderSupport.install(jTextField1, "Your full name", text);
         PlaceholderSupport.install(profiletarea, "A short summary about yourself", text);
         PlaceholderSupport.install(contact, "Phone number", text);
         PlaceholderSupport.install(mail, "Email address", text);
-        PlaceholderSupport.install(git, "GitHub or portfolio URL", text);
-        for (javax.swing.JTextField field : new javax.swing.JTextField[]{
-            skill1, skill2, skill3, skill4, cer1, cer2, cer3, cer4, pro1, pro2, pro3, pro4}) {
-            field.setForeground(text);
-        }
+        PlaceholderSupport.install(git, "GitHub or website", text);
     }
 
     /**
@@ -523,8 +574,6 @@ public class Frame1 extends javax.swing.JFrame {
         Color selectedColor = javax.swing.JColorChooser.showDialog(this, "Choose an accent colour", jPanel1.getBackground());
         if (selectedColor != null) {
             jPanel1.setBackground(selectedColor);
-            jButton1.setBackground(selectedColor);
-            jButton2.setBackground(selectedColor);
         }
     }//GEN-LAST:event_jButton2ActionPerformed
 
