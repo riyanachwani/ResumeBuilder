@@ -23,8 +23,73 @@ public class PrintFrame extends javax.swing.JFrame {
      */
     public PrintFrame() {
         initComponents();
+        applyTheme();
+        setTitle("Resume Preview");
         // Closing the preview returns to the editor instead of quitting.
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+    }
+
+    /** Applies the Oxblood and Brass look to the preview window and page. */
+    private void applyTheme() {
+        getContentPane().setBackground(Theme.PARCHMENT);
+        Theme.header(jPanel7, jLabel5);
+        jLabel5.setFont(Theme.serif(java.awt.Font.BOLD, 26));
+        jButton1.setText("Print / Save as PDF");
+        jButton1.setToolTipText("Print the resume, or choose a PDF printer to save it as a file");
+        Theme.primaryButton(jButton1);
+
+        name.setFont(Theme.serif(java.awt.Font.BOLD, 32));
+        name.setForeground(Theme.INK);
+        filler1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 2, 0, 0, Theme.LINE));
+
+        for (javax.swing.JPanel panel : new javax.swing.JPanel[]{jPanel4, jPanel6, jPanel8, jPanel9, jPanel10, jPanel11}) {
+            panel.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            panel.setBackground(Theme.CARD);
+        }
+        for (javax.swing.JLabel body : new javax.swing.JLabel[]{profile, certificates, experience, skill, schoolinfo, degreeinfo}) {
+            body.setFont(Theme.serif(java.awt.Font.PLAIN, 14));
+            body.setForeground(Theme.INK);
+        }
+        schoolinfo.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        degreeinfo.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        schoolinfo.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        degreeinfo.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        profile.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        for (javax.swing.JLabel line : new javax.swing.JLabel[]{numb, email, giturl}) {
+            line.setFont(Theme.sans(java.awt.Font.PLAIN, 12));
+            line.setForeground(Theme.INK);
+        }
+        giturl.setToolTipText(giturl.getText());
+        jLabel3.setFont(Theme.sans(java.awt.Font.BOLD, 18));
+        applyAccent(Theme.DEFAULT_ACCENT);
+    }
+
+    /**
+     * Colours the band behind the name, the section headings and the years
+     * with the accent chosen in the editor.
+     */
+    private void applyAccent(java.awt.Color accent) {
+        ColorPanel.setBackground(accent);
+        name.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.BRASS),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        String rule = Theme.hex(Theme.BRASS);
+        String title = Theme.hex(accent.getRed() + accent.getGreen() + accent.getBlue() > 600 ? Theme.INK : accent);
+        heading(jLabel6, "PROFILE", rule, title);
+        heading(jLabel7, "CERTIFICATES", rule, title);
+        heading(jLabel8, "EDUCATION", rule, title);
+        heading(jLabel9, "EXPERIENCE", rule, title);
+        heading(jLabel10, "CONTACT", rule, title);
+        heading(jLabel11, "SKILLS", rule, title);
+        schoolyear.setForeground(Theme.BRASS.darker());
+        degreeyear.setForeground(Theme.BRASS.darker());
+        jLabel3.setForeground(accent.getRed() + accent.getGreen() + accent.getBlue() > 600 ? Theme.INK : accent);
+    }
+
+    private static void heading(javax.swing.JLabel label, String text, String ruleHex, String titleHex) {
+        label.setFont(Theme.sans(java.awt.Font.BOLD, 17));
+        label.setText("<html><span style=\"color: " + ruleHex + ";\">&#9644;</span>&nbsp;"
+                + "<span style=\"color: " + titleHex + ";\">" + text + "</span></html>");
     }
 
     /** Runs the given action once the preview window has been closed. */
@@ -51,7 +116,8 @@ public class PrintFrame extends javax.swing.JFrame {
         skill.setText(ResumeFormatter.bulletList(data.skills().toArray(String[]::new)));
         certificates.setText(ResumeFormatter.bulletList(data.certificates().toArray(String[]::new)));
         experience.setText(ResumeFormatter.bulletList(data.experience().toArray(String[]::new)));
-        ColorPanel.setBackground(accent);
+        giturl.setToolTipText(data.url());
+        applyAccent(accent);
     }
 
     /**
