@@ -70,4 +70,18 @@
     nbproject/build-impl.xml file. 
 
     -->
+
+    <!-- Runs the plain Java checks in test/ResumeTests.java: "ant selftest" -->
+    <target name="selftest" depends="compile" description="Run the Resume Builder self tests">
+        <mkdir dir="${build.dir}/selftest"/>
+        <javac srcdir="test" destdir="${build.dir}/selftest" includeantruntime="false"
+               classpath="${build.classes.dir}" release="20"/>
+        <java classname="ResumeTests" fork="true" failonerror="true">
+            <classpath>
+                <pathelement location="${build.classes.dir}"/>
+                <pathelement location="${build.dir}/selftest"/>
+            </classpath>
+            <sysproperty key="java.awt.headless" value="true"/>
+        </java>
+    </target>
 </project>

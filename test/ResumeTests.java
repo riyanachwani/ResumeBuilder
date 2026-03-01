@@ -1,0 +1,139 @@
+import java.util.List;
+
+/**
+ * Plain Java checks for the parts of Resume Builder that don't need a
+ * window. Run with "ant selftest", or compile src and test together and run
+ * this class. Exits with a non-zero status when any check fails.
+ */
+public class ResumeTests {
+
+    private static int passed;
+    private static int failed;
+
+    public static void main(String[] args) {
+        formatterEscapesHtml();
+        formatterKeepsLineBreaks();
+        formatterSkipsBlankBullets();
+        formatterGuardsPlainHtml();
+        dataTrimsAndDropsBlanks();
+        validatorAcceptsCompleteResume();
+        validatorFlagsMissingNameAndEmail();
+        validatorChecksEmail();
+        validatorChecksPhone();
+        validatorChecksUrl();
+        validatorChecksYears();
+        validatorChecksLengthsAndSkills();
+        printableFitsPage();
+        themeHelpers();
+
+        System.out.println(passed + " passed, " + failed + " failed");
+        if (failed > 0) {
+            System.exit(1);
+        }
+    }
+
+    static void formatterEscapesHtml() {
+        check("escape special characters", "C++ &amp; &lt;Java&gt; &quot;x&quot; &#39;y&#39;",
+                ResumeFormatter.escape("C++ & <Java> \"x\" 'y'"));
+        check("escape null", "", ResumeFormatter.escape(null));
+    }
+
+    static void formatterKeepsLineBreaks() {
+        check("paragraph line breaks", "<html>a<br>b<br>c</html>", ResumeFormatter.paragraph(" a\nb\r\nc \n"));
+        check("paragraph null", "<html></html>", ResumeFormatter.paragraph(null));
+    }
+
+    static void formatterSkipsBlankBullets() {
+        check("bullets skip blanks", "<html><ul><li>Java</li><li>A &amp; B</li></ul></html>",
+                ResumeFormatter.bulletList("Java", " ", null, " A & B "));
+        check("bullets all blank", "", ResumeFormatter.bulletList("", "  "));
+    }
+
+    static void formatterGuardsPlainHtml() {
+        check("plain text unchanged", "Riya & Co", ResumeFormatter.plain(" Riya & Co "));
+        check("plain html escaped", "<html>&lt;html&gt;&lt;b&gt;x</html>", ResumeFormatter.plain("<html><b>x"));
+    }
+
+    static void dataTrimsAndDropsBlanks() {
+        ResumeData d = new ResumeData(" Riya ", null, "", "", "", "", "", "", "",
+                List.of(" Java ", "", "  "), null, List.of("Intern"));
+        check("name trimmed", "Riya", d.name());
+        check("null becomes empty", "", d.profile());
+        check("skills cleaned", List.of("Java"), d.skills());
+        check("null list empty", List.of(), d.certificates());
+    }
+
+    static void validatorAcceptsCompleteResume() {
+        check("complete resume valid", List.of(), ResumeValidator.validate(sample()));
+    }
+
+    static void validatorFlagsMissingNameAndEmail() {
+        ResumeData d = new ResumeData("", "", "", "", "", "", "", "", "", List.of("Java"), List.of(), List.of());
+        List<String> problems = ResumeValidator.validate(d);
+        check("missing name and email", 2, problems.size());
+    }
+
+    static void validatorChecksEmail() {
+        check("email ok", true, ResumeValidator.isValidEmail("riya.n+cv@example.co.in"));
+        check("email no at", false, ResumeValidator.isValidEmail("riya.example.com"));
+        check("email no tld", false, ResumeValidator.isValidEmail("riya@example"));
+        check("email space", false, ResumeValidator.isValidEmail("ri ya@example.com"));
+    }
+
+    static void validatorChecksPhone() {
+        check("phone intl", true, ResumeValidator.isValidPhone("+91 98765 43210"));
+        check("phone dashes", true, ResumeValidator.isValidPhone("(0731) 555-0101"));
+        check("phone too short", false, ResumeValidator.isValidPhone("12345"));
+        check("phone letters", false, ResumeValidator.isValidPhone("98765abc12"));
+        check("phone too long", false, ResumeValidator.isValidPhone("1234567890123456"));
+    }
+
+    static void validatorChecksUrl() {
+        check("url https", true, ResumeValidator.isValidUrl("https://github.com/riyanachwani"));
+        check("url no scheme", true, ResumeValidator.isValidUrl("github.com/riyanachwani"));
+        check("url no dot", false, ResumeValidator.isValidUrl("localhost"));
+        check("url space", false, ResumeValidator.isValidUrl("github com/x"));
+    }
+
+    static void validatorChecksYears() {
+        check("years short", true, ResumeValidator.isValidYearRange("2019-22"));
+        check("years full", true, ResumeValidator.isValidYearRange("2019 - 2022"));
+        check("years single", true, ResumeValidator.isValidYearRange("2022"));
+        check("years present", true, ResumeValidator.isValidYearRange("2023-present"));
+        check("years century", true, ResumeValidator.isValidYearRange("1998-02"));
+        check("years backwards", false, ResumeValidator.isValidYearRange("2022-2019"));
+        check("years text", false, ResumeValidator.isValidYearRange("last year"));
+    }
+
+    static void validatorChecksLengthsAndSkills() {
+        ResumeData d = new ResumeData("x".repeat(61), "y".repeat(601), "", "a@b.co", "", "", "", "", "",
+                List.of(), List.of(), List.of());
+        check("long name, long profile, no skills", 3, ResumeValidator.validate(d).size());
+    }
+
+    static void printableFitsPage() {
+        check("scale keeps ratio", 0.5, ResumePrintable.fitScale(1000, 800, 500, 600));
+        check("scale zero size", 1.0, ResumePrintable.fitScale(0, 800, 500, 600));
+    }
+
+    static void themeHelpers() {
+        check("hex", "#6e1f2b", Theme.hex(Theme.OXBLOOD));
+        check("text on dark", java.awt.Color.WHITE, Theme.textOn(Theme.OXBLOOD));
+        check("text on light", Theme.INK, Theme.textOn(Theme.PARCHMENT));
+    }
+
+    private static ResumeData sample() {
+        return new ResumeData("Riya Nachwani", "Software engineer.", "+91 98765 43210",
+                "riya@example.com", "github.com/riyanachwani", "2018-19", "School", "2019-22", "BCA",
+                List.of("Java", "MySQL"), List.of("Java certificate"), List.of("Java Intern"));
+    }
+
+    private static void check(String name, Object expected, Object actual) {
+        if (java.util.Objects.equals(expected, actual)) {
+            passed++;
+        } else {
+            failed++;
+            System.out.println("FAIL " + name + ": expected <" + expected + "> but got <" + actual + ">");
+        }
+    }
+}
