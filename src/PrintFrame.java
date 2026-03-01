@@ -60,6 +60,10 @@ public class PrintFrame extends javax.swing.JFrame {
             line.setForeground(Theme.INK);
         }
         giturl.setToolTipText(giturl.getText());
+        // Smaller type for values that used to be cut off with "..." on the page.
+        schoolyear.setFont(Theme.sans(java.awt.Font.PLAIN, 14));
+        degreeyear.setFont(Theme.sans(java.awt.Font.PLAIN, 14));
+        giturl.setFont(Theme.sans(java.awt.Font.PLAIN, 11));
         jLabel3.setFont(Theme.sans(java.awt.Font.BOLD, 18));
         applyAccent(Theme.DEFAULT_ACCENT);
     }
