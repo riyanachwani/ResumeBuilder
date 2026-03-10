@@ -1,5 +1,4 @@
 
-import java.awt.Color.*;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import javax.print.attribute.HashPrintRequestAttributeSet;
@@ -453,11 +452,6 @@ public class PrintFrame extends javax.swing.JFrame {
         jPanel1.add(jPanel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 570, 180, 240));
 
         ColorPanel.setBackground(new java.awt.Color(204, 204, 255));
-        ColorPanel.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                ColorPanelMouseClicked(evt);
-            }
-        });
 
         javax.swing.GroupLayout ColorPanelLayout = new javax.swing.GroupLayout(ColorPanel);
         ColorPanel.setLayout(ColorPanelLayout);
@@ -539,12 +533,6 @@ public class PrintFrame extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    private void ColorPanelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ColorPanelMouseClicked
-    }//GEN-LAST:event_ColorPanelMouseClicked
-
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
