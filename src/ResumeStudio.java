@@ -54,6 +54,7 @@ public class ResumeStudio extends JFrame {
         editors.add(new ExperienceEditor());
         editors.add(new EducationEditor());
         editors.add(new SkillsEditor());
+        editors.add(new CertificatesEditor());
 
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Studio.DESK);
