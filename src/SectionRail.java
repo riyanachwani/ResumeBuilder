@@ -39,7 +39,7 @@ class SectionRail extends JComponent {
     SectionRail() {
         setOpaque(true);
         setBackground(Studio.CHROME);
-        setPreferredSize(new Dimension(236, 400));
+        setPreferredSize(new Dimension(216, 400));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         MouseAdapter mouse = new MouseAdapter() {
             @Override

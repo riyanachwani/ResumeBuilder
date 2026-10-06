@@ -31,6 +31,7 @@ public class ResumeStudio extends JFrame {
     final List<SectionEditor> editors = new ArrayList<>();
     final SectionRail rail = new SectionRail();
     final LivePage page = new LivePage();
+    final TemplateStrip strip = new TemplateStrip();
     ResumeTemplate template = Templates.all().get(0);
     Color accent = template.defaultAccent();
 
@@ -62,7 +63,7 @@ public class ResumeStudio extends JFrame {
         root.add(rail, BorderLayout.WEST);
         JPanel work = new JPanel(new BorderLayout());
         work.add(editorPanel(), BorderLayout.WEST);
-        work.add(page, BorderLayout.CENTER);
+        work.add(canvas(), BorderLayout.CENTER);
         root.add(work, BorderLayout.CENTER);
         setContentPane(root);
 
@@ -72,6 +73,7 @@ public class ResumeStudio extends JFrame {
             deck.add(editor, editor.section.name());
         }
         rail.onSelect(this::open);
+        strip.onPick(this::useTemplate);
         back.addActionListener(e -> open(current - 1));
         next.addActionListener(e -> open(current + 1));
         open(0);
@@ -114,6 +116,29 @@ public class ResumeStudio extends JFrame {
         }
         rail.setItems(items);
         page.show(resume, template, accent);
+        strip.show(resume, template);
+    }
+
+    /** Switches template and uses its own colour. */
+    void useTemplate(ResumeTemplate next) {
+        accent = next.defaultAccent();
+        template = next;
+        refresh();
+    }
+
+    private JComponent canvas() {
+        JPanel canvas = new JPanel(new BorderLayout());
+        canvas.setBackground(Studio.DESK);
+        JPanel tools = new JPanel(new BorderLayout());
+        tools.setOpaque(false);
+        tools.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Studio.CHROME_LINE));
+        JLabel tl = Studio.label("TEMPLATE", Font.BOLD, 10.5f, Studio.ON_DARK_MUTED);
+        tl.setBorder(Studio.padding(14, 22, 0, 0));
+        tools.add(tl, BorderLayout.NORTH);
+        tools.add(strip, BorderLayout.CENTER);
+        canvas.add(tools, BorderLayout.NORTH);
+        canvas.add(page, BorderLayout.CENTER);
+        return canvas;
     }
 
     static boolean hasContent(Resume r, ResumeValidator.Section section) {
@@ -144,7 +169,7 @@ public class ResumeStudio extends JFrame {
     private JComponent editorPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Studio.PANEL);
-        panel.setPreferredSize(new Dimension(450, 600));
+        panel.setPreferredSize(new Dimension(430, 600));
         panel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Studio.LINE));
 
         JPanel head = new JPanel();
