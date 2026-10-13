@@ -32,6 +32,7 @@ public class ResumeStudio extends JFrame {
     final SectionRail rail = new SectionRail();
     final LivePage page = new LivePage();
     final TemplateStrip strip = new TemplateStrip();
+    final AccentPicker accents = new AccentPicker();
     ResumeTemplate template = Templates.all().get(0);
     Color accent = template.defaultAccent();
 
@@ -74,6 +75,10 @@ public class ResumeStudio extends JFrame {
         }
         rail.onSelect(this::open);
         strip.onPick(this::useTemplate);
+        accents.onPick(color -> {
+            accent = color;
+            refresh();
+        });
         back.addActionListener(e -> open(current - 1));
         next.addActionListener(e -> open(current + 1));
         open(0);
@@ -117,11 +122,14 @@ public class ResumeStudio extends JFrame {
         rail.setItems(items);
         page.show(resume, template, accent);
         strip.show(resume, template);
+        accents.show(template.defaultAccent(), accent);
     }
 
-    /** Switches template and uses its own colour. */
+    /** Switches template, moving to its own colour unless a custom one was picked. */
     void useTemplate(ResumeTemplate next) {
-        accent = next.defaultAccent();
+        if (accent.equals(template.defaultAccent())) {
+            accent = next.defaultAccent();
+        }
         template = next;
         refresh();
     }
@@ -136,6 +144,12 @@ public class ResumeStudio extends JFrame {
         tl.setBorder(Studio.padding(14, 22, 0, 0));
         tools.add(tl, BorderLayout.NORTH);
         tools.add(strip, BorderLayout.CENTER);
+        JPanel colourRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        colourRow.setOpaque(false);
+        colourRow.setBorder(Studio.padding(0, 16, 12, 16));
+        colourRow.add(Studio.label("ACCENT", Font.BOLD, 10.5f, Studio.ON_DARK_MUTED));
+        colourRow.add(accents);
+        tools.add(colourRow, BorderLayout.SOUTH);
         canvas.add(tools, BorderLayout.NORTH);
         canvas.add(page, BorderLayout.CENTER);
         return canvas;
