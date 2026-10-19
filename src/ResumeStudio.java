@@ -27,7 +27,10 @@ import javax.swing.WindowConstants;
  */
 public class ResumeStudio extends JFrame {
 
-    final Draft draft;
+    Draft draft;
+    java.nio.file.Path file;
+    boolean dirty;
+    private final JLabel docName = Studio.label("", Font.PLAIN, 13f, Studio.ON_DARK_MUTED);
     final List<SectionEditor> editors = new ArrayList<>();
     final SectionRail rail = new SectionRail();
     final LivePage page = new LivePage();
@@ -48,7 +51,16 @@ public class ResumeStudio extends JFrame {
     public ResumeStudio(Resume resume) {
         super("Resume Builder");
         this.draft = Draft.of(resume);
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                if (confirmDiscard()) {
+                    dispose();
+                    System.exit(0);
+                }
+            }
+        });
         setMinimumSize(new Dimension(1180, 760));
 
         editors.add(new PersonalEditor());
@@ -70,13 +82,22 @@ public class ResumeStudio extends JFrame {
 
         for (SectionEditor editor : editors) {
             editor.load(draft);
-            editor.onChange = this::refresh;
+            editor.onChange = () -> {
+                dirty = true;
+                refresh();
+            };
             deck.add(editor, editor.section.name());
         }
+        shortcuts();
         rail.onSelect(this::open);
-        strip.onPick(this::useTemplate);
+        strip.onPick(t -> {
+            useTemplate(t);
+            dirty = true;
+            refresh();
+        });
         accents.onPick(color -> {
             accent = color;
+            dirty = true;
             refresh();
         });
         back.addActionListener(e -> open(current - 1));
@@ -121,6 +142,9 @@ public class ResumeStudio extends JFrame {
         }
         rail.setItems(items);
         page.show(resume, template, accent);
+        String name = file == null ? "Untitled resume" : file.getFileName().toString();
+        docName.setText((dirty ? "\u2022 " : "") + name);
+        setTitle(name + " \u2013 Resume Builder");
         strip.show(resume, template);
         accents.show(template.defaultAccent(), accent);
     }
@@ -176,7 +200,17 @@ public class ResumeStudio extends JFrame {
         brand.setOpaque(false);
         brand.add(new Monogram());
         brand.add(Studio.label("Resume Builder", Font.BOLD, 15f, Studio.ON_DARK));
+        JLabel divider = Studio.label("/", Font.PLAIN, 13f, Studio.CHROME_LINE);
+        brand.add(divider);
+        brand.add(docName);
         bar.add(brand, BorderLayout.WEST);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        actions.add(action("New", StudioButton.Kind.ON_DARK, this::newResume));
+        actions.add(action("Open", StudioButton.Kind.ON_DARK, this::openFile));
+        actions.add(action("Save", StudioButton.Kind.ON_DARK, this::save));
+        bar.add(actions, BorderLayout.EAST);
         return bar;
     }
 
@@ -210,6 +244,125 @@ public class ResumeStudio extends JFrame {
         foot.add(next, BorderLayout.EAST);
         panel.add(foot, BorderLayout.SOUTH);
         return panel;
+    }
+
+    private StudioButton action(String text, StudioButton.Kind kind, Runnable run) {
+        StudioButton b = new StudioButton(text, kind);
+        b.addActionListener(e -> run.run());
+        return b;
+    }
+
+    private void shortcuts() {
+        int mod = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, mod), "save", this::save);
+        bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_O, mod), "open", this::openFile);
+        bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, mod), "new", this::newResume);
+    }
+
+    void bind(javax.swing.KeyStroke key, String name, Runnable run) {
+        javax.swing.JComponent root = getRootPane();
+        root.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW).put(key, name);
+        root.getActionMap().put(name, new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                run.run();
+            }
+        });
+    }
+
+    /** Puts a whole resume into the editors, for New, Open and the sample. */
+    void loadResume(Resume resume, ResumeTemplate useTemplate, Color useAccent, java.nio.file.Path from) {
+        draft = Draft.of(resume);
+        template = useTemplate;
+        accent = useAccent;
+        file = from;
+        for (SectionEditor editor : editors) {
+            editor.load(draft);
+        }
+        dirty = false;
+        open(0);
+        refresh();
+    }
+
+    private void newResume() {
+        if (!confirmDiscard()) {
+            return;
+        }
+        Object[] choices = {"Start blank", "Start from the sample", "Cancel"};
+        int pick = javax.swing.JOptionPane.showOptionDialog(this,
+                "Start with an empty resume, or with a filled-in example you can edit?",
+                "New resume", javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.QUESTION_MESSAGE,
+                null, choices, choices[0]);
+        if (pick == 0 || pick == 1) {
+            loadResume(pick == 0 ? Resume.empty() : Resume.sample(), template, accent, null);
+        }
+    }
+
+    private javax.swing.JFileChooser chooser() {
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser(
+                file != null && file.getParent() != null ? file.getParent().toFile() : null);
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Resume files (*." + ResumeStore.EXTENSION + ")", ResumeStore.EXTENSION));
+        return chooser;
+    }
+
+    private void openFile() {
+        if (!confirmDiscard()) {
+            return;
+        }
+        javax.swing.JFileChooser chooser = chooser();
+        if (chooser.showOpenDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.nio.file.Path path = chooser.getSelectedFile().toPath();
+        try {
+            ResumeStore.Saved saved = ResumeStore.load(path);
+            ResumeTemplate t = Templates.byId(saved.templateId());
+            loadResume(saved.resume(), t, Studio.parse(saved.accentHex(), t.defaultAccent()), path);
+        } catch (java.io.IOException | RuntimeException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "That file couldn't be opened as a resume.\n" + ex.getMessage(),
+                    "Couldn't open", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /** Saves to the current file, asking for a name the first time. Returns true when saved. */
+    boolean save() {
+        java.nio.file.Path target = file;
+        if (target == null) {
+            javax.swing.JFileChooser chooser = chooser();
+            String suggested = draft.name.isBlank() ? "resume" : draft.name.strip().replaceAll("[^A-Za-z0-9 _-]", "");
+            chooser.setSelectedFile(new java.io.File(suggested + "." + ResumeStore.EXTENSION));
+            if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+                return false;
+            }
+            target = ResumeStore.withExtension(chooser.getSelectedFile().toPath());
+        }
+        try {
+            ResumeStore.save(new ResumeStore.Saved(draft.toResume(), template.id(), Studio.hex(accent)), target);
+            file = target;
+            dirty = false;
+            refresh();
+            return true;
+        } catch (java.io.IOException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "The resume couldn't be saved.\n" + ex.getMessage(),
+                    "Couldn't save", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    /** Asks about unsaved changes. Returns true when it's fine to carry on. */
+    boolean confirmDiscard() {
+        if (!dirty) {
+            return true;
+        }
+        int answer = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Save the changes to this resume first?", "Unsaved changes",
+                javax.swing.JOptionPane.YES_NO_CANCEL_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE);
+        if (answer == javax.swing.JOptionPane.YES_OPTION) {
+            return save();
+        }
+        return answer == javax.swing.JOptionPane.NO_OPTION;
     }
 
     /** The app's mark: a little page with a folded corner. */
