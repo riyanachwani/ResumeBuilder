@@ -30,6 +30,7 @@ public class ResumeTests {
         storeRoundTrips();
         typesetterWraps();
         templatesDraw();
+        printablePrintsOnePage();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -208,6 +209,23 @@ public class ResumeTests {
             Resume big = new Resume("A", "B", "a@b.co", "", "", "", "", many, List.of(), List.of("Java"), List.of());
             check(template.id() + " notices overflow", true, drawn(template, big));
         }
+    }
+
+    static void printablePrintsOnePage() {
+        TemplatePrintable printable = new TemplatePrintable(Resume.sample(), Templates.all().get(0),
+                Templates.all().get(0).defaultAccent());
+        java.awt.print.PageFormat format = TemplatePrintable.a4(new java.awt.print.PageFormat());
+        check("a4 width", 595.0, Math.rint(format.getWidth()));
+        check("a4 height", 842.0, Math.rint(format.getHeight()));
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(595, 842,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        check("first page prints", java.awt.print.Printable.PAGE_EXISTS, printable.print(g, format, 0));
+        check("no second page", java.awt.print.Printable.NO_SUCH_PAGE, printable.print(g, format, 1));
+        g.dispose();
+        java.awt.image.BufferedImage png = printable.toImage(2);
+        check("image is twice the page", 1190, png.getWidth());
+        check("image corner is white", 0xFFFFFF, png.getRGB(2, 2) & 0xFFFFFF);
     }
 
     private static boolean drawn(ResumeTemplate template, Resume resume) {
