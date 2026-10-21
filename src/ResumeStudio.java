@@ -141,6 +141,7 @@ public class ResumeStudio extends JFrame {
             items.add(new SectionRail.Item(editor.title, editor.summary(), state, count));
         }
         rail.setItems(items);
+        rail.setScore(ResumeScore.of(resume));
         page.show(resume, template, accent);
         String name = file == null ? "Untitled resume" : file.getFileName().toString();
         docName.setText((dirty ? "\u2022 " : "") + name);

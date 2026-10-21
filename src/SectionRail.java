@@ -35,6 +35,7 @@ class SectionRail extends JComponent {
     private int selected;
     private int hover = -1;
     private IntConsumer onSelect = i -> { };
+    private ResumeScore.Result score;
 
     SectionRail() {
         setOpaque(true);
@@ -79,6 +80,11 @@ class SectionRail extends JComponent {
         repaint();
     }
 
+    void setScore(ResumeScore.Result score) {
+        this.score = score;
+        repaint();
+    }
+
     void onSelect(IntConsumer listener) {
         onSelect = listener;
     }
@@ -109,6 +115,9 @@ class SectionRail extends JComponent {
 
         for (int i = 0; i < items.size(); i++) {
             paintRow(g2, i, items.get(i), TOP + 24 + i * ROW);
+        }
+        if (score != null) {
+            paintScore(g2);
         }
         g2.dispose();
     }
@@ -160,6 +169,65 @@ class SectionRail extends JComponent {
                 ? item.problems() + (item.problems() == 1 ? " thing to fix" : " things to fix")
                 : item.summary();
         g2.drawString(fit(g2.getFontMetrics(), sub, getWidth() - tx - 18), tx, y + 42);
+    }
+
+    /** The strength card at the foot of the rail. */
+    private void paintScore(Graphics2D g2) {
+        int pad = 14;
+        int w = getWidth() - pad * 2 - 1;
+        int h = 132;
+        int x = pad;
+        int y = Math.max(rowsBottom() + 16, getHeight() - h - pad);
+        g2.setColor(Studio.CHROME_RAISED);
+        g2.fill(new RoundRectangle2D.Float(x, y, w, h, 12, 12));
+
+        g2.setFont(Studio.font(Font.BOLD, 10.5f));
+        g2.setColor(Studio.ON_DARK_MUTED);
+        g2.drawString("RESUME STRENGTH", x + 14, y + 22);
+
+        int value = score.score();
+        Color tone = value >= 85 ? Studio.OK : value >= 50 ? Studio.CYAN : Studio.WARN;
+        g2.setFont(Studio.font(Font.BOLD, 26f));
+        g2.setColor(Studio.ON_DARK);
+        String number = String.valueOf(value);
+        g2.drawString(number, x + 14, y + 54);
+        int nw = g2.getFontMetrics().stringWidth(number);
+        g2.setFont(Studio.font(Font.PLAIN, 13f));
+        g2.setColor(Studio.ON_DARK_MUTED);
+        g2.drawString("/ 100", x + 18 + nw, y + 54);
+
+        int barY = y + 64;
+        g2.setColor(Studio.CHROME_LINE);
+        g2.fillRoundRect(x + 14, barY, w - 28, 6, 6, 6);
+        g2.setColor(tone);
+        g2.fillRoundRect(x + 14, barY, Math.max(6, (w - 28) * value / 100), 6, 6, 6);
+
+        g2.setFont(Studio.font(Font.PLAIN, 11.5f));
+        g2.setColor(new Color(0xC9CDD3));
+        FontMetrics fm = g2.getFontMetrics();
+        List<String> lines = wrap(fm, score.nextTip(), w - 28);
+        int ty = barY + 26;
+        for (int i = 0; i < Math.min(3, lines.size()); i++) {
+            g2.drawString(lines.get(i), x + 14, ty + i * (fm.getHeight()));
+        }
+    }
+
+    private static List<String> wrap(FontMetrics fm, String text, int width) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String trial = line.isEmpty() ? word : line + " " + word;
+            if (fm.stringWidth(trial) > width && !line.isEmpty()) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(trial);
+            }
+        }
+        if (!line.isEmpty()) {
+            lines.add(line.toString());
+        }
+        return lines;
     }
 
     private static String fit(FontMetrics fm, String text, int width) {

@@ -31,6 +31,7 @@ public class ResumeTests {
         typesetterWraps();
         templatesDraw();
         printablePrintsOnePage();
+        scoreRewardsCompleteness();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -226,6 +227,20 @@ public class ResumeTests {
         java.awt.image.BufferedImage png = printable.toImage(2);
         check("image is twice the page", 1190, png.getWidth());
         check("image corner is white", 0xFFFFFF, png.getRGB(2, 2) & 0xFFFFFF);
+    }
+
+    static void scoreRewardsCompleteness() {
+        ResumeScore.Result full = ResumeScore.of(Resume.sample());
+        check("sample scores 100", 100, full.score());
+        check("sample has no tips", true, full.tips().isEmpty());
+        ResumeScore.Result empty = ResumeScore.of(Resume.empty());
+        check("empty scores 0", 0, empty.score());
+        check("empty first tip is to fix problems", "Fix the sections marked in amber.", empty.nextTip());
+        Resume partial = new Resume("Riya", "", "riya@example.com", "", "", "", "", List.of(), List.of(),
+                List.of("Java"), List.of());
+        ResumeScore.Result p = ResumeScore.of(partial);
+        check("partial score", 30, p.score());
+        check("partial suggests a headline", true, p.tips().contains("Add a headline, like the role you want."));
     }
 
     private static boolean drawn(ResumeTemplate template, Resume resume) {
