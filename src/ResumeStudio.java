@@ -211,7 +211,7 @@ public class ResumeStudio extends JFrame {
         actions.add(action("Open", StudioButton.Kind.ON_DARK, this::openFile));
         actions.add(action("Save", StudioButton.Kind.ON_DARK, this::save));
         actions.add(javax.swing.Box.createHorizontalStrut(6));
-        StudioButton export = new StudioButton("Export  \u25BE", StudioButton.Kind.PRIMARY);
+        StudioButton export = new StudioButton("Export", StudioButton.Kind.PRIMARY);
         export.addActionListener(e -> exportMenu().show(export, 0, export.getHeight() + 4));
         actions.add(export);
         bar.add(actions, BorderLayout.EAST);
