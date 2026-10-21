@@ -210,6 +210,10 @@ public class ResumeStudio extends JFrame {
         actions.add(action("New", StudioButton.Kind.ON_DARK, this::newResume));
         actions.add(action("Open", StudioButton.Kind.ON_DARK, this::openFile));
         actions.add(action("Save", StudioButton.Kind.ON_DARK, this::save));
+        actions.add(javax.swing.Box.createHorizontalStrut(6));
+        StudioButton export = new StudioButton("Export  \u25BE", StudioButton.Kind.PRIMARY);
+        export.addActionListener(e -> exportMenu().show(export, 0, export.getHeight() + 4));
+        actions.add(export);
         bar.add(actions, BorderLayout.EAST);
         return bar;
     }
@@ -257,6 +261,7 @@ public class ResumeStudio extends JFrame {
         bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, mod), "save", this::save);
         bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_O, mod), "open", this::openFile);
         bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, mod), "new", this::newResume);
+        bind(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, mod), "print", this::print);
     }
 
     void bind(javax.swing.KeyStroke key, String name, Runnable run) {
@@ -268,6 +273,82 @@ public class ResumeStudio extends JFrame {
                 run.run();
             }
         });
+    }
+
+    private javax.swing.JPopupMenu exportMenu() {
+        javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
+        javax.swing.JMenuItem pdf = new javax.swing.JMenuItem("Print or save as PDF\u2026");
+        pdf.addActionListener(e -> print());
+        javax.swing.JMenuItem png = new javax.swing.JMenuItem("Save as PNG image\u2026");
+        png.addActionListener(e -> exportImage());
+        for (javax.swing.JMenuItem item : new javax.swing.JMenuItem[]{pdf, png}) {
+            item.setFont(Studio.font(Font.PLAIN, 13f));
+            item.setBorder(Studio.padding(8, 12, 8, 16));
+            menu.add(item);
+        }
+        return menu;
+    }
+
+    /** Warns about problems first, then returns true if the person wants to go ahead. */
+    private boolean readyToExport() {
+        List<ResumeValidator.Problem> problems = ResumeValidator.check(draft.toResume());
+        if (problems.isEmpty() && !page.overflows()) {
+            return true;
+        }
+        StringBuilder text = new StringBuilder();
+        for (ResumeValidator.Problem p : problems) {
+            text.append("\u2022 ").append(p.message()).append('\n');
+        }
+        if (page.overflows()) {
+            text.append("\u2022 The resume runs past one page, so the end will be cut off.\n");
+        }
+        int answer = javax.swing.JOptionPane.showConfirmDialog(this,
+                "A few things need a look before this goes out:\n\n" + text + "\nExport anyway?",
+                "Check your resume", javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE);
+        return answer == javax.swing.JOptionPane.YES_OPTION;
+    }
+
+    void print() {
+        if (!readyToExport()) {
+            return;
+        }
+        java.awt.print.PrinterJob job = java.awt.print.PrinterJob.getPrinterJob();
+        job.setJobName(draft.name.isBlank() ? "Resume" : draft.name.strip() + " resume");
+        job.setPrintable(new TemplatePrintable(draft.toResume(), template, accent),
+                TemplatePrintable.a4(job.defaultPage()));
+        if (!job.printDialog()) {
+            return;
+        }
+        try {
+            job.print();
+        } catch (java.awt.print.PrinterException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "The resume couldn't be printed.\n" + ex.getMessage(),
+                    "Couldn't print", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    void exportImage() {
+        if (!readyToExport()) {
+            return;
+        }
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("PNG image (*.png)", "png"));
+        String base = draft.name.isBlank() ? "resume" : draft.name.strip().replaceAll("[^A-Za-z0-9 _-]", "");
+        chooser.setSelectedFile(new java.io.File(base + ".png"));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File target = chooser.getSelectedFile();
+        if (!target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".png")) {
+            target = new java.io.File(target.getParentFile(), target.getName() + ".png");
+        }
+        try {
+            javax.imageio.ImageIO.write(new TemplatePrintable(draft.toResume(), template, accent).toImage(3),
+                    "png", target);
+        } catch (java.io.IOException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "The image couldn't be saved.\n" + ex.getMessage(),
+                    "Couldn't save image", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     /** Puts a whole resume into the editors, for New, Open and the sample. */
