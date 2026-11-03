@@ -74,6 +74,11 @@ public final class Studio {
         return new Color(Integer.parseInt(hex.substring(1), 16));
     }
 
+    /** Makes text safe to show inside a Swing HTML label. */
+    public static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
     public static String hex(Color color) {
         return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
     }

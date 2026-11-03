@@ -44,6 +44,7 @@ public class ResumeStudio extends JFrame {
     private final JLabel step = Studio.label("", Font.BOLD, 11f, Studio.CYAN_DEEP);
     private final JLabel title = Studio.label("", Font.BOLD, 22f, Studio.INK);
     private final JLabel hint = Studio.label("", Font.PLAIN, 13f, Studio.MUTED);
+    private final JLabel issues = new JLabel();
     private final StudioButton back = new StudioButton("Back", StudioButton.Kind.SECONDARY);
     private final StudioButton next = new StudioButton("Next", StudioButton.Kind.PRIMARY);
     private int current;
@@ -126,6 +127,25 @@ public class ResumeStudio extends JFrame {
             next.setText("Next: " + editors.get(index + 1).title);
         }
         rail.setSelected(index);
+        showIssues(ResumeValidator.check(draft.toResume()));
+    }
+
+    /** Lists what needs fixing in the open section, under its title. */
+    private void showIssues(List<ResumeValidator.Problem> problems) {
+        if (editors.isEmpty()) {
+            return;
+        }
+        ResumeValidator.Section section = editors.get(current).section;
+        boolean filled = hasContent(draft.toResume(), section);
+        StringBuilder html = new StringBuilder();
+        for (ResumeValidator.Problem p : problems) {
+            if (p.section() == section) {
+                html.append("<div style='margin-top:2px'>\u2022 ")
+                        .append(Studio.escape(p.message())).append("</div>");
+            }
+        }
+        issues.setVisible(filled && html.length() > 0);
+        issues.setText("<html><div style='width:300px'><b>To fix</b>" + html + "</div></html>");
     }
 
     /** Redraws the page and the rail after any change. */
@@ -142,6 +162,7 @@ public class ResumeStudio extends JFrame {
         }
         rail.setItems(items);
         rail.setScore(ResumeScore.of(resume));
+        showIssues(problems);
         page.show(resume, template, accent);
         String name = file == null ? "Untitled resume" : file.getFileName().toString();
         docName.setText((dirty ? "\u2022 " : "") + name);
@@ -234,6 +255,16 @@ public class ResumeStudio extends JFrame {
             head.add(label);
             head.add(Box.createVerticalStrut(label == step ? 6 : 4));
         }
+        issues.setFont(Studio.font(Font.PLAIN, 12.5f));
+        issues.setForeground(new Color(0x6B4A00));
+        issues.setOpaque(true);
+        issues.setBackground(new Color(0xFFF4D6));
+        issues.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 3, 0, 0, Studio.WARN), Studio.padding(8, 10, 8, 10)));
+        issues.setAlignmentX(LEFT_ALIGNMENT);
+        issues.setVisible(false);
+        head.add(Box.createVerticalStrut(8));
+        head.add(issues);
         panel.add(head, BorderLayout.NORTH);
 
         deck.setOpaque(false);
