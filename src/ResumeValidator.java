@@ -5,9 +5,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Checks a {@link ResumeData} before the preview is built and returns a
- * readable message for each problem found. An empty list means the resume is
- * ready.
+ * Checks a {@link Resume} and returns a readable message for each problem,
+ * tagged with the section it belongs to. An empty list means the resume is
+ * ready to export.
  */
 public final class ResumeValidator {
 
@@ -23,45 +23,9 @@ public final class ResumeValidator {
     private ResumeValidator() {
     }
 
-    public static List<String> validate(ResumeData data) {
-        List<String> problems = new ArrayList<>();
-
-        if (data.name().isEmpty()) {
-            problems.add("Enter your name.");
-        } else if (data.name().length() > MAX_NAME_LENGTH) {
-            problems.add("Keep your name under " + MAX_NAME_LENGTH + " characters so it fits the header.");
-        }
-
-        if (data.email().isEmpty()) {
-            problems.add("Enter your email address.");
-        } else if (!isValidEmail(data.email())) {
-            problems.add("The email address \"" + data.email() + "\" doesn't look right.");
-        }
-
-        if (!data.phone().isEmpty() && !isValidPhone(data.phone())) {
-            problems.add("The phone number should have 7 to 15 digits, and may start with +.");
-        }
-
-        if (!data.url().isEmpty() && !isValidUrl(data.url())) {
-            problems.add("The GitHub or portfolio link should be a web address, for example github.com/yourname.");
-        }
-
-        if (data.profile().length() > MAX_PROFILE_LENGTH) {
-            problems.add("Shorten the profile to " + MAX_PROFILE_LENGTH + " characters so it fits on the page.");
-        }
-
-        checkYears("school", data.schoolYears(), problems);
-        checkYears("degree", data.degreeYears(), problems);
-
-        if (data.skills().isEmpty()) {
-            problems.add("Add at least one skill.");
-        }
-        return problems;
-    }
-
     /**
-     * Checks a resume from the studio. Each problem names the section it
-     * belongs to, so the editor can point the user straight to it.
+     * Checks a resume. Each problem names the section it belongs to, so the
+     * editor can point the user straight to it.
      */
     public static List<Problem> check(Resume resume) {
         List<Problem> problems = new ArrayList<>();
@@ -169,11 +133,5 @@ public final class ResumeValidator {
             endYear += 100;
         }
         return endYear >= start && endYear - start <= 20;
-    }
-
-    private static void checkYears(String label, String years, List<String> problems) {
-        if (!years.isEmpty() && !isValidYearRange(years)) {
-            problems.add("The " + label + " years \"" + years + "\" should look like 2019-22 or 2019-2022.");
-        }
     }
 }

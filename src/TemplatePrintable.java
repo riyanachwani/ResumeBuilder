@@ -24,6 +24,15 @@ public class TemplatePrintable implements Printable {
         this.accent = accent;
     }
 
+    /** Works out the scale that fits a width and height inside a page area. */
+    public static double fitScale(double contentWidth, double contentHeight,
+            double pageWidth, double pageHeight) {
+        if (contentWidth <= 0 || contentHeight <= 0) {
+            return 1.0;
+        }
+        return Math.min(pageWidth / contentWidth, pageHeight / contentHeight);
+    }
+
     /** An A4 page format with small margins, for the print dialog to start from. */
     public static PageFormat a4(PageFormat base) {
         PageFormat format = (PageFormat) base.clone();
@@ -44,7 +53,7 @@ public class TemplatePrintable implements Printable {
         }
         Graphics2D g2 = (Graphics2D) g.create();
         try {
-            double scale = ResumePrintable.fitScale(Typesetter.PAGE_WIDTH, Typesetter.PAGE_HEIGHT,
+            double scale = fitScale(Typesetter.PAGE_WIDTH, Typesetter.PAGE_HEIGHT,
                     format.getImageableWidth(), format.getImageableHeight());
             double offsetX = (format.getImageableWidth() - Typesetter.PAGE_WIDTH * scale) / 2;
             g2.translate(format.getImageableX() + offsetX, format.getImageableY());

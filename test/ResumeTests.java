@@ -11,11 +11,6 @@ public class ResumeTests {
     private static int failed;
 
     public static void main(String[] args) {
-        formatterEscapesHtml();
-        formatterKeepsLineBreaks();
-        formatterSkipsBlankBullets();
-        formatterGuardsPlainHtml();
-        dataTrimsAndDropsBlanks();
         validatorAcceptsCompleteResume();
         validatorFlagsMissingNameAndEmail();
         validatorChecksEmail();
@@ -24,7 +19,7 @@ public class ResumeTests {
         validatorChecksYears();
         validatorChecksLengthsAndSkills();
         printableFitsPage();
-        themeHelpers();
+        studioHelpers();
         resumeCleansEntries();
         resumeChecksPointToSections();
         storeRoundTrips();
@@ -39,45 +34,16 @@ public class ResumeTests {
         }
     }
 
-    static void formatterEscapesHtml() {
-        check("escape special characters", "C++ &amp; &lt;Java&gt; &quot;x&quot; &#39;y&#39;",
-                ResumeFormatter.escape("C++ & <Java> \"x\" 'y'"));
-        check("escape null", "", ResumeFormatter.escape(null));
-    }
-
-    static void formatterKeepsLineBreaks() {
-        check("paragraph line breaks", "<html>a<br>b<br>c</html>", ResumeFormatter.paragraph(" a\nb\r\nc \n"));
-        check("paragraph null", "<html></html>", ResumeFormatter.paragraph(null));
-    }
-
-    static void formatterSkipsBlankBullets() {
-        check("bullets skip blanks", "<html><ul><li>Java</li><li>A &amp; B</li></ul></html>",
-                ResumeFormatter.bulletList("Java", " ", null, " A & B "));
-        check("bullets all blank", "", ResumeFormatter.bulletList("", "  "));
-    }
-
-    static void formatterGuardsPlainHtml() {
-        check("plain text unchanged", "Riya & Co", ResumeFormatter.plain(" Riya & Co "));
-        check("plain html escaped", "<html>&lt;html&gt;&lt;b&gt;x</html>", ResumeFormatter.plain("<html><b>x"));
-    }
-
-    static void dataTrimsAndDropsBlanks() {
-        ResumeData d = new ResumeData(" Riya ", null, "", "", "", "", "", "", "",
-                List.of(" Java ", "", "  "), null, List.of("Intern"));
-        check("name trimmed", "Riya", d.name());
-        check("null becomes empty", "", d.profile());
-        check("skills cleaned", List.of("Java"), d.skills());
-        check("null list empty", List.of(), d.certificates());
-    }
-
     static void validatorAcceptsCompleteResume() {
-        check("complete resume valid", List.of(), ResumeValidator.validate(sample()));
+        check("complete resume valid", List.of(), ResumeValidator.check(Resume.sample()));
     }
 
     static void validatorFlagsMissingNameAndEmail() {
-        ResumeData d = new ResumeData("", "", "", "", "", "", "", "", "", List.of("Java"), List.of(), List.of());
-        List<String> problems = ResumeValidator.validate(d);
+        Resume r = new Resume("", "", "", "", "", "", "", List.of(), List.of(), List.of("Java"), List.of());
+        List<ResumeValidator.Problem> problems = ResumeValidator.check(r);
         check("missing name and email", 2, problems.size());
+        check("both point to personal", true,
+                problems.stream().allMatch(p -> p.section() == ResumeValidator.Section.PERSONAL));
     }
 
     static void validatorChecksEmail() {
@@ -113,20 +79,21 @@ public class ResumeTests {
     }
 
     static void validatorChecksLengthsAndSkills() {
-        ResumeData d = new ResumeData("x".repeat(61), "y".repeat(601), "", "a@b.co", "", "", "", "", "",
-                List.of(), List.of(), List.of());
-        check("long name, long profile, no skills", 3, ResumeValidator.validate(d).size());
+        Resume r = new Resume("x".repeat(61), "", "a@b.co", "", "", "", "y".repeat(601),
+                List.of(), List.of(), List.of(), List.of());
+        check("long name, long summary, no skills", 3, ResumeValidator.check(r).size());
     }
 
     static void printableFitsPage() {
-        check("scale keeps ratio", 0.5, ResumePrintable.fitScale(1000, 800, 500, 600));
-        check("scale zero size", 1.0, ResumePrintable.fitScale(0, 800, 500, 600));
+        check("scale keeps ratio", 0.5, TemplatePrintable.fitScale(1000, 800, 500, 600));
+        check("scale zero size", 1.0, TemplatePrintable.fitScale(0, 800, 500, 600));
     }
 
-    static void themeHelpers() {
-        check("hex", "#6e1f2b", Theme.hex(Theme.OXBLOOD));
-        check("text on dark", java.awt.Color.WHITE, Theme.textOn(Theme.OXBLOOD));
-        check("text on light", Theme.INK, Theme.textOn(Theme.PARCHMENT));
+    static void studioHelpers() {
+        check("hex", "#22b8cf", Studio.hex(Studio.CYAN));
+        check("parse hex", Studio.CYAN, Studio.parse("#22B8CF", null));
+        check("parse bad hex falls back", Studio.OK, Studio.parse("teal", Studio.OK));
+        check("escape html", "A &amp; &lt;B&gt;", Studio.escape("A & <B>"));
     }
 
     static void resumeCleansEntries() {
@@ -251,12 +218,6 @@ public class ResumeTests {
         } finally {
             g.dispose();
         }
-    }
-
-    private static ResumeData sample() {
-        return new ResumeData("Riya Nachwani", "Software engineer.", "+91 98765 43210",
-                "riya@example.com", "github.com/riyanachwani", "2018-19", "School", "2019-22", "BCA",
-                List.of("Java", "MySQL"), List.of("Java certificate"), List.of("Java Intern"));
     }
 
     private static void check(String name, Object expected, Object actual) {
