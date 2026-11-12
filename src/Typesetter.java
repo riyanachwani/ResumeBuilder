@@ -23,6 +23,8 @@ public final class Typesetter {
     public static final float PAGE_HEIGHT = 842f;
 
     public static final String SERIF = pick("Georgia", "Cambria", "Charter", "Caladea", "DejaVu Serif", Font.SERIF);
+    public static final String MONO = pick("JetBrains Mono", "Cascadia Code", "Consolas", "Menlo",
+            "DejaVu Sans Mono", "Liberation Mono", Font.MONOSPACED);
     public static final String SANS = pick("Segoe UI", "Helvetica Neue", "Inter", "Arial", "Liberation Sans", Font.SANS_SERIF);
 
     private final Graphics2D g;
@@ -42,6 +44,10 @@ public final class Typesetter {
 
     public static Font serif(int style, float size) {
         return new Font(SERIF, style, 1).deriveFont(size);
+    }
+
+    public static Font mono(int style, float size) {
+        return new Font(MONO, style, 1).deriveFont(size);
     }
 
     public static Font sans(int style, float size) {
