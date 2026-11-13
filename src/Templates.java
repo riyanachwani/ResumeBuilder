@@ -9,7 +9,8 @@ public final class Templates {
             new MinimalTemplate(),
             new ExecutiveTemplate(),
             new TimelineTemplate(),
-            new DeveloperTemplate());
+            new DeveloperTemplate(),
+            new ElegantTemplate());
 
     private Templates() {
     }
