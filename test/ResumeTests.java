@@ -27,6 +27,7 @@ public class ResumeTests {
         themeHelpers();
         resumeCleansEntries();
         resumeChecksPointToSections();
+        storeRoundTrips();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -149,6 +150,32 @@ public class ResumeTests {
         List<ResumeValidator.Problem> found = ResumeValidator.check(badYears);
         check("job without role and bad years", 2, found.size());
         check("job problem section", ResumeValidator.Section.EXPERIENCE, found.get(0).section());
+    }
+
+    static void storeRoundTrips() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("resume-test");
+            java.nio.file.Path file = ResumeStore.withExtension(dir.resolve("mine"));
+            check("extension added", "mine.resume", file.getFileName().toString());
+            check("extension kept", "a.resume", ResumeStore.withExtension(dir.resolve("a.resume")).getFileName().toString());
+            Resume original = Resume.sample();
+            ResumeStore.save(new ResumeStore.Saved(original, "sidebar", "#123456"), file);
+            ResumeStore.Saved back = ResumeStore.load(file);
+            check("round trip resume", original, back.resume());
+            check("round trip template", "sidebar", back.templateId());
+            check("round trip accent", "#123456", back.accentHex());
+            java.nio.file.Path other = dir.resolve("other.txt");
+            java.nio.file.Files.writeString(other, "hello=world");
+            boolean refused = false;
+            try {
+                ResumeStore.load(other);
+            } catch (java.io.IOException expected) {
+                refused = true;
+            }
+            check("foreign file refused", true, refused);
+        } catch (java.io.IOException e) {
+            check("store io", "no error", e.toString());
+        }
     }
 
     private static ResumeData sample() {
