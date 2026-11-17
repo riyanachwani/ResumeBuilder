@@ -25,6 +25,8 @@ public class ResumeTests {
         validatorChecksLengthsAndSkills();
         printableFitsPage();
         themeHelpers();
+        resumeCleansEntries();
+        resumeChecksPointToSections();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -120,6 +122,33 @@ public class ResumeTests {
         check("hex", "#6e1f2b", Theme.hex(Theme.OXBLOOD));
         check("text on dark", java.awt.Color.WHITE, Theme.textOn(Theme.OXBLOOD));
         check("text on light", Theme.INK, Theme.textOn(Theme.PARCHMENT));
+    }
+
+    static void resumeCleansEntries() {
+        Resume r = new Resume(" Riya ", "", "", "", "", "", "",
+                java.util.Arrays.asList(new Resume.Job(" ", "", "", ""), new Resume.Job("Intern", " ACME ", "", ""), null),
+                List.of(new Resume.School("", "", "", "")),
+                List.of(" Java ", " "), null);
+        check("resume name trimmed", "Riya", r.name());
+        check("blank jobs dropped", 1, r.jobs().size());
+        check("job trimmed", "ACME", r.jobs().get(0).organisation());
+        check("blank schools dropped", 0, r.schools().size());
+        check("skills cleaned", List.of("Java"), r.skills());
+        check("contact line", List.of("riya@example.com", "+91 98765 43210", "Indore, India", "github.com/riyanachwani"),
+                Resume.sample().contactLine());
+    }
+
+    static void resumeChecksPointToSections() {
+        check("sample passes", List.of(), ResumeValidator.check(Resume.sample()));
+        List<ResumeValidator.Problem> problems = ResumeValidator.check(Resume.empty());
+        check("empty resume problems", 3, problems.size());
+        check("first problem section", ResumeValidator.Section.PERSONAL, problems.get(0).section());
+        check("last problem section", ResumeValidator.Section.SKILLS, problems.get(2).section());
+        Resume badYears = new Resume("A", "", "a@b.co", "", "", "", "", List.of(new Resume.Job("", "Org", "", "")),
+                List.of(new Resume.School("BCA", "", "2022-2019", "")), List.of("Java"), List.of());
+        List<ResumeValidator.Problem> found = ResumeValidator.check(badYears);
+        check("job without role and bad years", 2, found.size());
+        check("job problem section", ResumeValidator.Section.EXPERIENCE, found.get(0).section());
     }
 
     private static ResumeData sample() {

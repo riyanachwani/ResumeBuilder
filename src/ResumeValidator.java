@@ -59,6 +59,62 @@ public final class ResumeValidator {
         return problems;
     }
 
+    /**
+     * Checks a resume from the studio. Each problem names the section it
+     * belongs to, so the editor can point the user straight to it.
+     */
+    public static List<Problem> check(Resume resume) {
+        List<Problem> problems = new ArrayList<>();
+        if (resume.name().isEmpty()) {
+            problems.add(new Problem(Section.PERSONAL, "Enter your name."));
+        } else if (resume.name().length() > MAX_NAME_LENGTH) {
+            problems.add(new Problem(Section.PERSONAL, "Keep your name under " + MAX_NAME_LENGTH + " characters."));
+        }
+        if (resume.email().isEmpty()) {
+            problems.add(new Problem(Section.PERSONAL, "Enter your email address."));
+        } else if (!isValidEmail(resume.email())) {
+            problems.add(new Problem(Section.PERSONAL, "The email address doesn't look right."));
+        }
+        if (!resume.phone().isEmpty() && !isValidPhone(resume.phone())) {
+            problems.add(new Problem(Section.PERSONAL, "The phone number should have 7 to 15 digits."));
+        }
+        if (!resume.website().isEmpty() && !isValidUrl(resume.website())) {
+            problems.add(new Problem(Section.PERSONAL, "The website should be a web address, like github.com/you."));
+        }
+        if (resume.summary().length() > MAX_PROFILE_LENGTH) {
+            problems.add(new Problem(Section.SUMMARY, "Shorten the summary to " + MAX_PROFILE_LENGTH + " characters."));
+        }
+        for (Resume.Job job : resume.jobs()) {
+            if (job.role().isEmpty()) {
+                problems.add(new Problem(Section.EXPERIENCE, "Every experience entry needs a role."));
+                break;
+            }
+        }
+        for (Resume.School school : resume.schools()) {
+            if (school.course().isEmpty() && school.institution().isEmpty()) {
+                problems.add(new Problem(Section.EDUCATION, "Every education entry needs a course or an institution."));
+                break;
+            }
+            if (!school.period().isEmpty() && !isValidYearRange(school.period())) {
+                problems.add(new Problem(Section.EDUCATION,
+                        "The years \"" + school.period() + "\" should look like 2019-22 or 2019-2022."));
+            }
+        }
+        if (resume.skills().isEmpty()) {
+            problems.add(new Problem(Section.SKILLS, "Add at least one skill."));
+        }
+        return problems;
+    }
+
+    /** The parts of the resume, in the order the studio shows them. */
+    public enum Section {
+        PERSONAL, SUMMARY, EXPERIENCE, EDUCATION, SKILLS, CERTIFICATES
+    }
+
+    /** A problem found in one section of the resume. */
+    public record Problem(Section section, String message) {
+    }
+
     public static boolean isValidEmail(String email) {
         return email != null && EMAIL.matcher(email.strip()).matches();
     }
