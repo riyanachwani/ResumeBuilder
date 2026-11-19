@@ -27,6 +27,7 @@ public class ResumeTests {
         templatesDraw();
         printablePrintsOnePage();
         scoreRewardsCompleteness();
+        plainTextReadsCleanly();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -208,6 +209,15 @@ public class ResumeTests {
         ResumeScore.Result p = ResumeScore.of(partial);
         check("partial score", 30, p.score());
         check("partial suggests a headline", true, p.tips().contains("Add a headline, like the role you want."));
+    }
+
+    static void plainTextReadsCleanly() {
+        String text = PlainTextResume.of(Resume.sample());
+        check("text starts with the name", true, text.startsWith("RIYA NACHWANI\nSoftware Engineer\n"));
+        check("text has headings", true, text.contains("\nEXPERIENCE\n") && text.contains("\nSKILLS\n"));
+        check("text lists a job", true, text.contains("Java Intern, CodeClause, 2023\n- Built small desktop tools"));
+        check("text has no double gaps", false, text.contains("\n\n\n"));
+        check("empty resume is empty text", "", PlainTextResume.of(Resume.empty()));
     }
 
     private static boolean drawn(ResumeTemplate template, Resume resume) {

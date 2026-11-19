@@ -313,7 +313,12 @@ public class ResumeStudio extends JFrame {
         pdf.addActionListener(e -> print());
         javax.swing.JMenuItem png = new javax.swing.JMenuItem("Save as PNG image\u2026");
         png.addActionListener(e -> exportImage());
-        for (javax.swing.JMenuItem item : new javax.swing.JMenuItem[]{pdf, png}) {
+        javax.swing.JMenuItem txt = new javax.swing.JMenuItem("Save as plain text\u2026");
+        txt.addActionListener(e -> exportText());
+        javax.swing.JMenuItem copy = new javax.swing.JMenuItem("Copy as plain text");
+        copy.addActionListener(e -> java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+                new java.awt.datatransfer.StringSelection(PlainTextResume.of(draft.toResume())), null));
+        for (javax.swing.JMenuItem item : new javax.swing.JMenuItem[]{pdf, png, txt, copy}) {
             item.setFont(Studio.font(Font.PLAIN, 13f));
             item.setBorder(Studio.padding(8, 12, 8, 16));
             menu.add(item);
@@ -380,6 +385,27 @@ public class ResumeStudio extends JFrame {
         } catch (java.io.IOException ex) {
             javax.swing.JOptionPane.showMessageDialog(this, "The image couldn't be saved.\n" + ex.getMessage(),
                     "Couldn't save image", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /** Saves a plain-text copy for job sites that read resumes automatically. */
+    void exportText() {
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Text file (*.txt)", "txt"));
+        String base = draft.name.isBlank() ? "resume" : draft.name.strip().replaceAll("[^A-Za-z0-9 _-]", "");
+        chooser.setSelectedFile(new java.io.File(base + ".txt"));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File target = chooser.getSelectedFile();
+        if (!target.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".txt")) {
+            target = new java.io.File(target.getParentFile(), target.getName() + ".txt");
+        }
+        try {
+            java.nio.file.Files.writeString(target.toPath(), PlainTextResume.of(draft.toResume()));
+        } catch (java.io.IOException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "The text file couldn't be saved.\n" + ex.getMessage(),
+                    "Couldn't save text", javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }
 
