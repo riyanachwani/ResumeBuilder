@@ -48,6 +48,13 @@ public class ResumeStudio extends JFrame {
     private final StudioButton back = new StudioButton("Back", StudioButton.Kind.SECONDARY);
     private final StudioButton next = new StudioButton("Next", StudioButton.Kind.PRIMARY);
     private int current;
+    private final javax.swing.Timer autosave = new javax.swing.Timer(1500, e -> writeAutosave());
+
+    /** Where work in progress is kept between runs. */
+    static final java.nio.file.Path AUTOSAVE = java.nio.file.Path.of(System.getProperty("user.home"),
+            ".resumebuilder", "autosave." + ResumeStore.EXTENSION);
+    private static final java.util.prefs.Preferences PREFS =
+            java.util.prefs.Preferences.userNodeForPackage(ResumeStudio.class);
 
     public ResumeStudio(Resume resume) {
         super("Resume Builder");
@@ -57,6 +64,7 @@ public class ResumeStudio extends JFrame {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
                 if (confirmDiscard()) {
+                    writeAutosave();
                     dispose();
                     System.exit(0);
                 }
@@ -86,6 +94,7 @@ public class ResumeStudio extends JFrame {
             editor.onChange = () -> {
                 dirty = true;
                 refresh();
+                autosave.restart();
             };
             deck.add(editor, editor.section.name());
         }
@@ -95,12 +104,15 @@ public class ResumeStudio extends JFrame {
             useTemplate(t);
             dirty = true;
             refresh();
+            autosave.restart();
         });
         accents.onPick(color -> {
             accent = color;
             dirty = true;
             refresh();
+            autosave.restart();
         });
+        autosave.setRepeats(false);
         back.addActionListener(e -> open(current - 1));
         next.addActionListener(e -> open(current + 1));
         open(0);
@@ -409,6 +421,41 @@ public class ResumeStudio extends JFrame {
         }
     }
 
+    /**
+     * Keeps a copy of the work in progress in the home folder, so closing
+     * the app or a crash never loses it. The next start picks it up again.
+     */
+    void writeAutosave() {
+        autosave.stop();
+        try {
+            java.nio.file.Files.createDirectories(AUTOSAVE.getParent());
+            ResumeStore.save(new ResumeStore.Saved(draft.toResume(), template.id(), Studio.hex(accent)), AUTOSAVE);
+            PREFS.put("file", file == null ? "" : file.toString());
+            PREFS.putBoolean("dirty", dirty);
+        } catch (java.io.IOException | RuntimeException ex) {
+            // Autosave is a safety net; a failure here shouldn't interrupt editing.
+        }
+    }
+
+    /** Opens the studio on the last work in progress, or on the sample the first time. */
+    static ResumeStudio restore() {
+        ResumeStudio studio = new ResumeStudio(Resume.sample());
+        if (java.nio.file.Files.isRegularFile(AUTOSAVE)) {
+            try {
+                ResumeStore.Saved saved = ResumeStore.load(AUTOSAVE);
+                ResumeTemplate t = Templates.byId(saved.templateId());
+                String last = PREFS.get("file", "");
+                studio.loadResume(saved.resume(), t, Studio.parse(saved.accentHex(), t.defaultAccent()),
+                        last.isEmpty() ? null : java.nio.file.Path.of(last));
+                studio.dirty = PREFS.getBoolean("dirty", false);
+                studio.refresh();
+            } catch (java.io.IOException | RuntimeException ex) {
+                // A damaged autosave just means starting from the sample.
+            }
+        }
+        return studio;
+    }
+
     /** Puts a whole resume into the editors, for New, Open and the sample. */
     void loadResume(Resume resume, ResumeTemplate useTemplate, Color useAccent, java.nio.file.Path from) {
         draft = Draft.of(resume);
@@ -535,6 +582,6 @@ public class ResumeStudio extends JFrame {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException e) {
             // The default look is fine.
         }
-        SwingUtilities.invokeLater(() -> new ResumeStudio(Resume.sample()).setVisible(true));
+        SwingUtilities.invokeLater(() -> restore().setVisible(true));
     }
 }
