@@ -28,6 +28,8 @@ public class ResumeTests {
         resumeCleansEntries();
         resumeChecksPointToSections();
         storeRoundTrips();
+        typesetterWraps();
+        templatesDraw();
 
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -175,6 +177,46 @@ public class ResumeTests {
             check("foreign file refused", true, refused);
         } catch (java.io.IOException e) {
             check("store io", "no error", e.toString());
+        }
+    }
+
+    static void typesetterWraps() {
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(10, 10, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        Typesetter t = new Typesetter(img.createGraphics());
+        java.awt.Font f = Typesetter.sans(java.awt.Font.PLAIN, 10f);
+        List<String> rows = t.wrap("one two three four five six seven eight nine ten", f, 60);
+        check("wrap makes several rows", true, rows.size() > 2);
+        boolean allFit = rows.stream().allMatch(row -> t.width(row, f) <= 60 || !row.contains(" "));
+        check("wrapped rows fit", true, allFit);
+        check("wrap keeps line breaks", 2, t.wrap("a\nb", f, 500).size());
+        check("wrap empty", 0, t.wrap("", f, 100).size());
+        check("fit shortens", true, t.fit("a very long line of text that will not fit", f, 50).endsWith("\u2026"));
+        check("fit keeps short", "ok", t.fit("ok", f, 50));
+    }
+
+    static void templatesDraw() {
+        check("unknown id falls back", Templates.all().get(0), Templates.byId("nope"));
+        for (ResumeTemplate template : Templates.all()) {
+            check("template found " + template.id(), template, Templates.byId(template.id()));
+            boolean sampleOverflow = drawn(template, Resume.sample());
+            check(template.id() + " sample fits one page", false, sampleOverflow);
+            drawn(template, Resume.empty());
+            List<Resume.Job> many = new java.util.ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                many.add(new Resume.Job("Role " + i, "Org", "2020", "Did a lot of things over a long time."));
+            }
+            Resume big = new Resume("A", "B", "a@b.co", "", "", "", "", many, List.of(), List.of("Java"), List.of());
+            check(template.id() + " notices overflow", true, drawn(template, big));
+        }
+    }
+
+    private static boolean drawn(ResumeTemplate template, Resume resume) {
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(595, 842, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        try {
+            return template.paint(g, resume, template.defaultAccent());
+        } finally {
+            g.dispose();
         }
     }
 
