@@ -4,7 +4,8 @@ import java.util.List;
 public final class Templates {
 
     private static final List<ResumeTemplate> ALL = List.of(
-            new ClassicTemplate());
+            new ClassicTemplate(),
+            new SidebarTemplate());
 
     private Templates() {
     }
