@@ -84,10 +84,11 @@ public final class ResumeScore {
             score += 5;
         }
 
-        if (ResumeValidator.check(r).isEmpty()) {
+        List<ResumeValidator.Problem> problems = ResumeValidator.check(r);
+        if (problems.isEmpty()) {
             score += 5;
         } else {
-            tips.add(0, "Fix the sections marked in amber.");
+            tips.add(0, problems.get(0).message());
         }
         return new Result(Math.min(100, score), List.copyOf(tips));
     }

@@ -203,7 +203,7 @@ public class ResumeTests {
         check("sample has no tips", true, full.tips().isEmpty());
         ResumeScore.Result empty = ResumeScore.of(Resume.empty());
         check("empty scores 0", 0, empty.score());
-        check("empty first tip is to fix problems", "Fix the sections marked in amber.", empty.nextTip());
+        check("empty first tip is the first problem", "Enter your name.", empty.nextTip());
         Resume partial = new Resume("Riya", "", "riya@example.com", "", "", "", "", List.of(), List.of(),
                 List.of("Java"), List.of());
         ResumeScore.Result p = ResumeScore.of(partial);
