@@ -6,7 +6,8 @@ public final class Templates {
     private static final List<ResumeTemplate> ALL = List.of(
             new ClassicTemplate(),
             new SidebarTemplate(),
-            new MinimalTemplate());
+            new MinimalTemplate(),
+            new ExecutiveTemplate());
 
     private Templates() {
     }
